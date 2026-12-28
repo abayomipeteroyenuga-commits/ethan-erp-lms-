@@ -1,0 +1,16 @@
+{
+  "version": 2,
+  "buildCommand": "npm run check && node scripts/build-vercel.js",
+  "outputDirectory": "dist",
+  "functions": {
+    "api/course-assets.js": {
+      "includeFiles": "assets/course-materials/**,assets/course-narration/**"
+    }
+  },
+  "routes": [
+    { "src": "^/assets/course-materials/.*$", "status": 404 },
+    { "src": "^/assets/course-narration/.*$", "status": 404 },
+    { "src": "^/api/course-assets/([^/]+)/([^/]+)$", "dest": "/api/course-assets?kind=$1&filename=$2" },
+    { "handle": "filesystem" }
+  ]
+}
