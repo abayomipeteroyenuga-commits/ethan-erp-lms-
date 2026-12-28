@@ -43,8 +43,8 @@ export default async function handler(req, res) {
     const role = roleResult.rows[0]?.role || "student";
     const isStaff = ["super_admin", "admin", "instructor"].includes(role);
 
-    const kind = String(req.params.kind || "");
-    const requested = String(req.params.filename || "");
+    const kind = String(req.query?.kind || req.params?.kind || "");
+    const requested = String(req.query?.filename || req.params?.filename || "");
     const isManual = kind === "manual";
     const isNarration = kind === "narration";
     if ((!isManual && !isNarration) ||
