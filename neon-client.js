@@ -5,10 +5,10 @@
     if(window.__ETHAN_APP_SCRIPT_STARTED)return;
     window.__ETHAN_APP_SCRIPT_STARTED=true;
     const script=document.createElement("script");
-    script.src="./app.js?v=20261110-menu-fix-1";
+    script.src="./app.js?v=20261228-vercel-auth";
     script.onload=()=>{
       const classroom=document.createElement("script");
-      classroom.src="./digital-learning.js?v=20261110-menu-fix-1";
+      classroom.src="./digital-learning.js?v=20261228-vercel-auth";
       classroom.onerror=()=>{const m=document.getElementById("signinMessage");if(m){m.textContent="The digital classroom could not load. Refresh the page and try again.";m.className="form-message error";}};
       document.body.appendChild(classroom);
     };
@@ -19,7 +19,7 @@
     if(!cfg.neonAuthUrl||!cfg.neonDataApiUrl)throw new Error("Ethan LMS authentication and data services are not configured.");
     let neonSdk=null,sdkErrors=[];
     const sdkUrls=[
-      "/neon-sdk.bundle.js?v=20261110",
+      "/neon-sdk.bundle.js?v=20261228-vercel",
       "https://esm.sh/@neondatabase/neon-js@0.9.0-beta?bundle",
       "https://cdn.jsdelivr.net/npm/@neondatabase/neon-js@0.9.0-beta/+esm"
     ];
@@ -99,7 +99,7 @@
         const pending={email:String(email).trim().toLowerCase(),firstName,lastName,phone,learnerType};
         if(!session){
           savePendingProfile(pending);
-          return {user,session:null,profile:null,verificationRequired:true};
+          throw new Error("Neon Auth created the account but did not start a sign-in session. Please try signing in with your new account. If the problem continues, contact the Academy.");
         }
         const profile=await ensureProfile({firstName,lastName,phone,learnerType});
         clearPendingProfile();
