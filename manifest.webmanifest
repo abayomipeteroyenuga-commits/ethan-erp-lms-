@@ -3,8 +3,8 @@
   "short_name": "ETHAN",
   "start_url": "./",
   "display": "standalone",
-  "background_color": "#f5f7fb",
-  "theme_color": "#0b2a67",
+  "background_color": "#ffffff",
+  "theme_color": "#ffffff",
   "icons": [
     {
       "src": "assets/ethan-logo.jpeg",
