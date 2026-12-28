@@ -958,7 +958,7 @@ function printCoursePdf(g){
   w.document.close();
 }
 
-function courseCards(list){
+function courseCardsLegacy(list){
  return `<div class="course-grid">${list.map(c=>{
    const encoded=encodeURIComponent(c.title||"Course");
    return `<article class="course-card"><div class="course-thumb"><strong>${c.category||"Course"}</strong></div><div class="course-body"><small class="muted">${c.code||""}</small><h3>${c.title}</h3><p class="muted">${c.instructor||"Ethan Digital Academy"}</p><div class="course-meta"><span>${c.duration||"Self-paced"}</span><span>${Number(c.progress||0)}%</span></div><div class="progress"><span style="width:${Number(c.progress||0)}%"></span></div><div class="course-card-actions"><button class="primary-btn" onclick="openCourseStudy('${encoded}')">${currentUser.role==="student"?"Read Course Note":"Preview Study Note"}</button><button class="secondary-btn" onclick="navigate('lms')">${currentUser.role==="student"?"Learning Area":"Course Builder"}</button></div></div></article>`;
