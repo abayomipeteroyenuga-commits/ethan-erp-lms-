@@ -118,7 +118,7 @@
         let profile=lookup.data;
         if(!profile){
           const pending=getPendingProfile(email);
-          const parts=String(user.name||"").trim().split(/\\s+/);
+          const parts=String(user.name||"").trim().split(/\s+/);
           profile=await ensureProfile({
             firstName:pending?.firstName||parts[0]||"",
             lastName:pending?.lastName||parts.slice(1).join(" "),
