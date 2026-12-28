@@ -1,5 +1,12 @@
-import { cp, mkdir, readdir, rm, copyFile } from "node:fs/promises";
+import { cp, mkdir, rm, copyFile } from "node:fs/promises";
+import { spawnSync } from "node:child_process";
 import path from "node:path";
+
+const checks = ["server.js", "api/course-assets.js", "api/storage/presign.js", "app.js", "neon-client.js", "digital-learning.js", "scripts/build-browser-sdk.js"];
+for (const file of checks) {
+  const result = spawnSync(process.execPath, ["--check", file], { encoding: "utf8" });
+  if (result.status !== 0) throw new Error("Syntax check failed for " + file + ": " + (result.stderr || result.stdout));
+}
 
 const output = path.resolve("dist");
 const publicFiles = [
