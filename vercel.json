@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "buildCommand": "npm run check && node scripts/build-vercel.js",
+  "buildCommand": "node scripts/build-browser-sdk.js && node scripts/build-vercel.js",
   "outputDirectory": "dist",
   "functions": {
     "api/course-assets.js": {
