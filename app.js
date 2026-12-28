@@ -122,16 +122,7 @@ $("#signupForm").addEventListener("submit",async e=>{
  button.disabled=true;button.textContent="Creating account…";
  try{
    const result=await window.ETHAN_BACKEND.signUp({email,password,firstName,lastName,phone,role:"student",learnerType});
-   if(result.verificationRequired||!result.session){
-     $("#signupForm").reset();
-     $("#signinEmail").value=email;
-     activateAuthTab("signin");
-     const signinMessage=$("#signinMessage");
-     signinMessage.textContent="Your account has been created. Check your inbox for a verification email, then sign in here. If no verification email is required, you can sign in with your new password.";
-     signinMessage.className="form-message success";
-     msg.textContent="";
-     return;
-   }
+   if(!result.session)throw new Error("Neon Auth did not start your session. Please sign in with your new account.");
    const profile=result.profile||await window.ETHAN_BACKEND.getProfile(result.user.id);
    if(!profile)throw new Error("Your account is ready, but your learner profile could not be loaded. Sign in again to finish setup.");
    const user=portalUserFromAuth(result.user,profile);
@@ -163,11 +154,9 @@ $("#signinForm").addEventListener("submit",async e=>{
    await openPortal(portalUserFromAuth(result.user,profile));
  }catch(err){
    const message=String(err?.message||"");
-   msg.textContent=/email not verified|verification required|verify your email/i.test(message)
-     ?"Please verify your email from the link we sent you, then sign in again."
-     :/invalid credentials|incorrect password|user not found/i.test(message)
-       ?"The email address or password is incorrect. Check your details or reset your password."
-       :message||"Unable to sign in. Please try again.";
+   msg.textContent=/invalid credentials|incorrect password|user not found/i.test(message)
+     ?"The email address or password is incorrect. Check your details or reset your password."
+     :message||"Unable to sign in. Please try again.";
    msg.className="form-message error";
  }finally{
    button.disabled=false;button.innerHTML='Sign In Securely <span>→</span>';
