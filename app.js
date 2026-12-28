@@ -1162,7 +1162,7 @@ async function allocateAfterPayment(student,course,amount,description){
  student.payment="Paid"; student.program=course.title; student.status="Active"; persist(); return reference;
 }
 
-function renderPayments(){
+function renderPaymentsLegacy(){
  if(currentUser.role==="student"){
    const localPayments=portalState.myPayments?.length ? portalState.myPayments : data.payments.filter(p=>(p.studentId && p.studentId===portalState.myStudent?.id) || (!p.studentId && p.student===currentUser.name));
    const courses=studentCourses();
