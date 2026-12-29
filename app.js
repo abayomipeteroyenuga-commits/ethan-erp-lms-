@@ -964,7 +964,7 @@ function courseCardsLegacy(list){
    return `<article class="course-card"><div class="course-thumb"><strong>${c.category||"Course"}</strong></div><div class="course-body"><small class="muted">${c.code||""}</small><h3>${c.title}</h3><p class="muted">${c.instructor||"Ethan Digital Academy"}</p><div class="course-meta"><span>${c.duration||"Self-paced"}</span><span>${Number(c.progress||0)}%</span></div><div class="progress"><span style="width:${Number(c.progress||0)}%"></span></div><div class="course-card-actions"><button class="primary-btn" onclick="openCourseStudy('${encoded}')">${currentUser.role==="student"?"Read Course Note":"Preview Study Note"}</button><button class="secondary-btn" onclick="navigate('lms')">${currentUser.role==="student"?"Learning Area":"Course Builder"}</button></div></div></article>`;
  }).join("")}</div>`;
 }
-function renderCourses(){
+function renderCoursesLegacy(){
  const isStudent=currentUser.role==="student";
  const mine=studentCourses();
  const canCreate=["admin","super_admin","instructor"].includes(currentUser.role);
@@ -1004,7 +1004,7 @@ function openCreateCourseForm(){
  };
 }
 
-function renderLMS(){
+function renderLMSLegacy(){
  if(currentUser.role==="student"){
    const courses=studentCourses();
    const body=courses.length
@@ -1046,11 +1046,11 @@ function renderLMS(){
  $("#content").innerHTML=pageHead("Learning Management","No course access available.");
 }
 
-function renderAssignments(){
+function renderAssignmentsLegacy(){
  if(currentUser.role==="student" && !studentCourses().length){ $("#content").innerHTML=pageHead("Assignments","Assignments appear only for allocated courses.")+emptyState("No assignments","You have no allocated course yet."); return; }
  $("#content").innerHTML=pageHead("Assignments","Assignments for your allocated courses.",currentUser.role==="admin"||currentUser.role==="super_admin"||currentUser.role==="instructor"?`<button class="primary-btn">+ Create Assignment</button>`:"")+emptyState("No current assignments","Assignments will appear here when your instructor publishes them.");
 }
-function renderQuizzes(){
+function renderQuizzesLegacy(){
  if(currentUser.role==="student" && !studentCourses().length){ $("#content").innerHTML=pageHead("Quizzes & Examinations","Assessments are linked to allocated courses.")+emptyState("No assessments","You have no active course assessment yet."); return; }
  $("#content").innerHTML=pageHead("Quizzes & Examinations","Assessments published for allocated courses.")+emptyState("No current assessment","Your instructor will publish quizzes and examinations here.");
 }
@@ -1358,7 +1358,7 @@ function renderProfile(){
   };
 }
 
-function renderNotifications(){
+function renderNotificationsLegacy(){
   const items=Array.isArray(data.notifications)?data.notifications:[];
   $("#notificationList").innerHTML=items.length
     ? items.map(n=>`<div class="notification-item"><strong>${n.title}</strong><div>${n.message}</div><small>${n.time||""}</small></div>`).join("")
