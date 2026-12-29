@@ -3276,3 +3276,40 @@ body:has(.modern-auth){background:#fff!important}
  .modern-auth .auth-brand-panel{padding:30px 22px!important}
  .modern-auth .auth-card-wrap{padding:30px 22px 40px!important}
 }
+
+
+/* ETHAN LEARN — align hero content with account heading and distribute vertically */
+.modern-auth .auth-brand-panel{
+  justify-content:flex-start!important;
+  align-items:stretch!important;
+}
+.modern-auth .auth-hero-inner{
+  width:100%!important;
+  max-width:680px!important;
+  min-height:calc(100vh - 2 * clamp(44px,5vw,76px))!important;
+  margin:0 auto!important;
+  display:flex!important;
+  flex-direction:column!important;
+  justify-content:space-between!important;
+  gap:24px!important;
+}
+.modern-auth .auth-showcase-brand{margin-bottom:0!important}
+.modern-auth .hero-kicker{display:block!important;margin-top:0!important}
+.modern-auth .hero-benefits{margin-top:0!important}
+.modern-auth .auth-learning-note{margin-top:0!important}
+.modern-auth .auth-footer-line{
+  margin-top:28px!important;
+  padding-top:18px!important;
+  border-top:1px solid #e7ebf2!important;
+  color:#78839a!important;
+  font-size:12px!important;
+  text-align:center!important;
+}
+.modern-auth .auth-footer-line strong{color:#0b2a67!important;letter-spacing:.04em}
+@media(max-width:980px){
+  .modern-auth .auth-hero-inner{
+    min-height:0!important;
+    gap:26px!important;
+  }
+  .modern-auth .auth-brand-panel{justify-content:flex-start!important}
+}
