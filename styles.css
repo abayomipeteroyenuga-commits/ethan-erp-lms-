@@ -3058,3 +3058,81 @@ html,body{background:var(--landing-bg)!important;color:var(--landing-ink)!import
   .auth-heading h2 {font-size:19px!important}
   .grid-2 {grid-template-columns:1fr!important}
 }
+
+
+/* ETHAN LEARN authentication refresh — one clear entry point */
+.public-header{display:none!important}
+.auth-main{
+  width:min(1240px,calc(100% - 56px))!important;max-width:1240px!important;
+  min-height:0!important;height:auto!important;margin:34px auto!important;
+  display:grid!important;grid-template-columns:minmax(0,1.04fr) minmax(420px,.96fr)!important;
+  align-items:stretch!important;gap:0!important;overflow:hidden!important;
+  border:1px solid #dfe7ef!important;border-radius:20px!important;background:#fff!important;
+  box-shadow:0 22px 60px rgba(24,48,76,.09)!important;
+}
+.modern-auth .auth-brand-panel{
+  min-height:700px!important;padding:54px clamp(34px,5vw,68px)!important;
+  display:flex!important;align-items:center!important;justify-content:center!important;
+  background:linear-gradient(145deg,#fff 0%,#f8fbfe 100%)!important;
+  border-right:1px solid #e5ebf1!important;
+}
+.auth-hero-inner{max-width:560px!important;width:100%!important}
+.auth-showcase-brand{margin:0 0 34px!important;gap:17px!important}
+.auth-showcase-brand img{width:96px!important;height:96px!important}
+.auth-showcase-brand strong{font-size:28px!important;color:#183957!important}
+.auth-showcase-brand span{font-size:10px!important;letter-spacing:.14em!important}
+.hero-kicker{margin-bottom:2px!important}
+.auth-hero-inner h1{max-width:560px!important;margin:17px 0 16px!important;font-size:clamp(38px,4vw,54px)!important;line-height:1.08!important;letter-spacing:-.04em!important;color:#18334f!important}
+.auth-hero-inner h1 span{color:#28618e!important}
+.hero-lead{max-width:540px!important;font-size:15px!important;line-height:1.78!important;color:#62758a!important}
+.hero-benefits{max-width:540px!important;margin:25px 0 0!important;padding:22px 0 0!important;gap:15px!important}
+.benefit-icon{flex:0 0 32px!important;width:32px!important;height:32px!important;border-radius:9px!important;background:#eaf1f7!important;color:#234e73!important;font-size:11px!important;font-weight:800!important}
+.benefit-item strong{display:block!important;font-size:13px!important;color:#28435e!important}
+.benefit-item small{display:block!important;font-size:11px!important;line-height:1.55!important;color:#718297!important}
+.auth-learning-note{max-width:540px!important;margin-top:24px!important;padding:17px 18px!important;border:1px solid #e2eaf1!important;border-radius:12px!important;background:#fff!important}
+.auth-learning-note-label{display:block!important;margin-bottom:10px!important;color:#9a7b45!important;font-size:9px!important;font-weight:850!important;letter-spacing:.15em!important}
+.auth-journey{display:flex!important;align-items:center!important;gap:9px!important;flex-wrap:wrap!important}
+.auth-journey span{font-size:11px!important;font-weight:750!important;color:#294b6a!important}
+.auth-journey i{font-style:normal!important;color:#b18a4b!important;font-size:12px!important}
+.auth-learning-note p{margin:10px 0 0!important;color:#75869a!important;font-size:10px!important;line-height:1.6!important}
+.modern-auth .auth-card-wrap{min-height:700px!important;padding:44px clamp(26px,4vw,56px)!important;display:flex!important;align-items:center!important;justify-content:center!important;background:#f7f9fc!important}
+.professional-card,.auth-card{width:100%!important;max-width:460px!important;padding:34px!important;border:1px solid #e0e7ef!important;border-radius:15px!important;background:#fff!important;box-shadow:0 12px 34px rgba(24,48,76,.07)!important}
+.auth-card-brand{display:block!important;padding:0 0 20px!important;margin:0 0 20px!important;border-bottom:1px solid #edf1f5!important}
+.auth-card-eyebrow{display:block!important;margin-bottom:8px!important;color:#9a7b45!important;font-size:9px!important;font-weight:850!important;letter-spacing:.15em!important}
+.auth-card-brand strong{display:block!important;font-size:22px!important;color:#1d3854!important}
+.auth-card-brand small{display:block!important;margin-top:5px!important;font-size:11px!important;color:#78899b!important}
+.auth-tabs{display:grid!important;grid-template-columns:1fr 1fr!important;gap:6px!important;margin:0 0 22px!important;padding:4px!important;background:#f0f4f8!important;border:1px solid #e4eaf0!important;border-radius:10px!important}
+.auth-tab{min-height:43px!important;border-radius:7px!important;font-size:13px!important;font-weight:750!important}
+.auth-tab.active{background:#183e60!important;color:#fff!important}
+.auth-heading h2{font-size:22px!important;color:#1e3853!important}
+.auth-heading p{font-size:12px!important;line-height:1.65!important;color:#718297!important}
+.auth-form label{display:block!important;margin:12px 0 6px!important;font-size:12px!important;font-weight:700!important;color:#40566c!important}
+.auth-form input,.auth-form select{width:100%!important;min-height:46px!important;border:1px solid #d9e2eb!important;border-radius:8px!important;background:#fbfcfe!important;padding:11px 13px!important}
+.auth-form input:focus,.auth-form select:focus{outline:none!important;border-color:#7398b7!important;box-shadow:0 0 0 3px rgba(44,99,145,.10)!important;background:#fff!important}
+.auth-submit{min-height:49px!important;border-radius:8px!important;background:#183e60!important;font-size:13px!important;font-weight:800!important}
+.auth-footer-line{font-size:10px!important;color:#8997a6!important}
+@media(max-width:900px){
+ .auth-main{width:min(720px,calc(100% - 28px))!important;margin:20px auto!important;grid-template-columns:1fr!important}
+ .modern-auth .auth-brand-panel{min-height:0!important;padding:34px 32px!important;border-right:0!important;border-bottom:1px solid #e5ebf1!important}
+ .modern-auth .auth-card-wrap{min-height:0!important;padding:30px 28px!important}
+ .auth-hero-inner{max-width:620px!important}
+ .auth-hero-inner h1{font-size:40px!important}
+ .auth-learning-note{margin-top:20px!important}
+}
+@media(max-width:560px){
+ .auth-main{width:calc(100% - 18px)!important;margin:9px auto 18px!important;border-radius:14px!important}
+ .modern-auth .auth-brand-panel{padding:24px 19px!important}
+ .auth-showcase-brand{margin-bottom:22px!important;gap:12px!important}
+ .auth-showcase-brand img{width:64px!important;height:64px!important}
+ .auth-showcase-brand strong{font-size:22px!important}
+ .auth-hero-inner h1{font-size:32px!important}
+ .hero-lead{font-size:13px!important}
+ .hero-benefits{gap:12px!important;margin-top:19px!important;padding-top:17px!important}
+ .modern-auth .auth-card-wrap{padding:18px 12px 22px!important}
+ .professional-card,.auth-card{padding:22px 17px!important}
+ .auth-card-brand strong{font-size:20px!important}
+ .auth-learning-note{padding:14px!important}
+ .auth-journey{gap:6px!important}
+ .auth-journey span{font-size:10px!important}
+ .grid-2{grid-template-columns:1fr!important}
+}
