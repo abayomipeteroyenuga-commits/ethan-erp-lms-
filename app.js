@@ -177,7 +177,7 @@ $("#forgotPasswordBtn").addEventListener("click",()=>{
 
 $("#logoutBtn").addEventListener("click",async ()=>{
   if(window.ETHAN_BACKEND?.ready){ try{ await window.ETHAN_BACKEND.signOut(); }catch(_){} }
-  currentUser=null; $("#portal").classList.add("hidden"); $("#authScreen").classList.remove("hidden");
+  currentUser=null; const portal=$("#portal"),auth=$("#authScreen"); portal.classList.add("hidden"); portal.style.setProperty("display","none","important"); auth.classList.remove("hidden"); auth.style.removeProperty("display"); auth.setAttribute("aria-hidden","false");
   $("#courseCatalogue")?.classList.remove("hidden");
 });
 
@@ -233,7 +233,9 @@ const navByRole = {
 
 async function openPortal(user){
  currentUser=user;
- $("#authScreen").classList.add("hidden");$("#portal").classList.remove("hidden");
+ const authScreen=$("#authScreen"),portal=$("#portal");
+ authScreen.classList.add("hidden");authScreen.style.setProperty("display","none","important");authScreen.setAttribute("aria-hidden","true");
+ portal.classList.remove("hidden");portal.style.setProperty("display","block","important");portal.removeAttribute("aria-hidden");
  $("#courseCatalogue")?.classList.add("hidden");
  $("#userName").textContent=user.name;$("#userRole").textContent=portalRoleLabel(user);
  $("#userAvatar").textContent=initials(user.name);
