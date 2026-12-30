@@ -1306,12 +1306,12 @@ async function renderTimetable(){
       emptyState("Scheduling service unavailable",backend?.error||"Reconnect to the Academy database and try again.");
     return;
   }
-  let events=[],courses=[],staff=[];
+  let events=[],allEvents=[],courses=[],staff=[];
   try{
     const tasks=[backend.listTimetableEvents(),backend.listCourses()];
     if(isAdmin)tasks.push(backend.listStaff());
     const loaded=await Promise.all(tasks);
-    events=loaded[0]||[];courses=loaded[1]||[];staff=isAdmin?(loaded[2]||[]).filter(x=>x.role==="instructor"):[];
+    events=loaded[0]||[];allEvents=[...events];courses=loaded[1]||[];staff=isAdmin?(loaded[2]||[]).filter(x=>x.role==="instructor"):[];
   }catch(error){
     $("#content").innerHTML=pageHead("Timetable & Class Scheduling","Your scheduled learning sessions.")+
       emptyState("Timetable could not load",error?.message||"Please refresh and try again.");
@@ -1347,7 +1347,7 @@ async function renderTimetable(){
       const event=events.find(e=>String(e.id)===btn.dataset.cancelEvent);
       if(!event||!confirm("Cancel this scheduled class?"))return;
       btn.disabled=true;
-      try{const updated=await backend.updateTimetableEvent(event.id,{status:"cancelled"});events=events.map(x=>x.id===event.id?updated:x);render();}
+      try{const updated=await backend.updateTimetableEvent(event.id,{status:"cancelled"});allEvents=allEvents.map(x=>x.id===event.id?updated:x);events=events.map(x=>x.id===event.id?updated:x);render();}
       catch(error){alert(error.message||"The class could not be cancelled.");btn.disabled=false;}
     });
   };
@@ -1397,13 +1397,13 @@ async function renderTimetable(){
         message.className="form-message error";return;
       }
       const payload={title:$("#eventTitle").value.trim(),description:$("#eventDescription").value.trim()||null,course_id:courseId,instructor_id:instructorId,starts_at:start.toISOString(),ends_at:end.toISOString(),location:$("#eventLocation").value.trim()||null,meeting_url:$("#eventMeetingUrl").value.trim()||null,status:editingId?$("#eventStatus").value:"scheduled"};
-      const overlap=events.find(e=>e.id!==editingId&&e.status==="scheduled"&&new Date(payload.starts_at)<new Date(e.ends_at)&&new Date(payload.ends_at)>new Date(e.starts_at)&&(String(e.instructor_id||"")===String(instructorId)||(payload.location&&String(e.location||"").trim().toLowerCase()===payload.location.toLowerCase())));
+      const overlap=allEvents.find(e=>e.id!==editingId&&e.status==="scheduled"&&new Date(payload.starts_at)<new Date(e.ends_at)&&new Date(payload.ends_at)>new Date(e.starts_at)&&(String(e.instructor_id||"")===String(instructorId)||(payload.location&&String(e.location||"").trim().toLowerCase()===payload.location.toLowerCase())));
       if(overlap){message.textContent="Scheduling conflict: this instructor or venue already has a class during that period.";message.className="form-message error";return;}
       if(!payload.title){message.textContent="Enter a session title.";message.className="form-message error";return;}
       save.disabled=true;save.textContent="Saving…";message.textContent="";
       try{
         const saved=editingId?await backend.updateTimetableEvent(editingId,payload):await backend.createTimetableEvent({...payload,created_by:currentUser.id});
-        events=editingId?events.map(e=>e.id===editingId?saved:e):[...events,saved];
+        allEvents=editingId?allEvents.map(e=>e.id===editingId?saved:e):[...allEvents,saved];events=role==="instructor"?allEvents.filter(e=>String(e.instructor_id||"")===String(currentUser.id)):allEvents;
         $("#timetableEditor").classList.add("hidden");render();
       }catch(error){message.textContent=error.message||"The session could not be saved.";message.className="form-message error";}
       finally{save.disabled=false;save.textContent="Save session";}
