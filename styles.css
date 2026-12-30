@@ -3549,3 +3549,8 @@ body:has(.modern-auth){background:#fff!important}
  #authScreen .professional-card{padding:20px 16px!important}
  #authScreen .grid-2{grid-template-columns:1fr!important}
 }
+
+/* Final authenticated-view isolation: public landing cannot paint over portal pages. */
+#authScreen[aria-hidden="true"],#authScreen.hidden{display:none!important;visibility:hidden!important;pointer-events:none!important}
+#portal:not(.hidden){display:block!important;visibility:visible!important;opacity:1!important}
+#portal.hidden{display:none!important;visibility:hidden!important}
