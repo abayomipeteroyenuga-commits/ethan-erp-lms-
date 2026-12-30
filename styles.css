@@ -3361,3 +3361,60 @@ body:has(.modern-auth){background:#fff!important}
     gap:24px!important;
   }
 }
+
+
+/* ETHAN LEARN — professional landing and compact account access */
+.auth-redesign{min-height:100vh;grid-template-columns:minmax(0,1.12fr) minmax(420px,.88fr);background:#fff}
+.auth-redesign .auth-visual{position:relative;min-height:100vh;overflow:hidden;background:#09265d}
+.auth-redesign .learners-photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center}
+.auth-redesign .visual-shade{position:absolute;inset:0;background:linear-gradient(90deg,rgba(4,19,49,.88),rgba(6,35,83,.56) 58%,rgba(5,28,67,.32)),linear-gradient(0deg,rgba(3,16,41,.58),transparent 50%)}
+.auth-redesign .visual-content{position:relative;z-index:1;min-height:100vh;padding:clamp(30px,5vw,76px);display:flex;flex-direction:column;justify-content:space-between;color:#fff}
+.auth-redesign .auth-showcase-brand{display:flex;align-items:center;gap:13px}
+.auth-redesign .auth-showcase-brand img{width:54px;height:54px;object-fit:contain;background:#fff;border-radius:12px;padding:4px}
+.auth-redesign .auth-showcase-brand strong{display:block;font-size:19px;letter-spacing:.06em}
+.auth-redesign .auth-showcase-brand span{display:block;margin-top:5px;font-size:9px;letter-spacing:.16em;color:#d5e4ff}
+.auth-redesign .visual-message{max-width:640px;margin:50px 0}
+.auth-redesign .visual-message .eyebrow{color:#f4c45e}
+.auth-redesign .visual-message h1{font-size:clamp(38px,5vw,66px);line-height:1.07;letter-spacing:-.04em;margin:18px 0}
+.auth-redesign .visual-message h1 em{font-style:normal;color:#f4c45e}
+.auth-redesign .visual-message p{max-width:510px;font-size:17px;line-height:1.75;color:#e3edff;margin:0}
+.auth-redesign .visual-foot{display:flex;gap:13px;align-items:center;flex-wrap:wrap;font-size:10px;font-weight:800;letter-spacing:.17em;color:#e5edff}
+.auth-redesign .visual-foot b{color:#f4c45e}
+.auth-redesign .auth-entry{display:flex;align-items:center;justify-content:center;padding:clamp(22px,4vw,64px);background:#fff}
+.auth-redesign .compact-auth-card{width:min(460px,100%);padding:clamp(22px,3vw,36px);border:0;border-radius:18px;box-shadow:none}
+.auth-redesign .auth-card-brand{margin-bottom:25px}
+.auth-redesign .auth-card-brand strong{display:block;font-size:25px;letter-spacing:-.03em;color:var(--navy)}
+.auth-redesign .auth-card-brand small{display:block;margin-top:7px;color:var(--muted);line-height:1.5}
+.auth-redesign .auth-tabs{margin-bottom:24px}
+.auth-redesign .auth-heading{margin-bottom:15px}
+.auth-redesign .auth-heading h2{font-size:22px;color:var(--navy)}
+.auth-redesign .auth-heading p{font-size:13px;line-height:1.5;color:var(--muted);margin:0}
+.auth-redesign .auth-form label{margin:11px 0 5px}
+.auth-redesign .auth-form input,.auth-redesign .auth-form select{padding:11px 12px}
+.auth-redesign .auth-options{margin-top:12px}
+.auth-redesign .auth-submit{padding:13px 16px}
+.auth-redesign .auth-footer-line{margin-top:25px;padding-top:17px;border-top:1px solid var(--line);font-size:11px;color:#7c8497;text-align:center}
+.auth-redesign .auth-footer-line strong{color:var(--navy)}
+.auth-redesign .terms-row{font-size:12px!important;margin-top:13px!important}
+@media(max-width:900px){
+ .auth-redesign{grid-template-columns:1fr}
+ .auth-redesign .auth-visual{min-height:360px}
+ .auth-redesign .visual-content{min-height:360px;padding:28px}
+ .auth-redesign .visual-message{margin:35px 0 25px}
+ .auth-redesign .visual-message h1{font-size:clamp(34px,7vw,48px);max-width:600px}
+ .auth-redesign .visual-foot{display:none}
+ .auth-redesign .auth-entry{padding:18px}
+ .auth-redesign .compact-auth-card{max-width:520px}
+}
+@media(max-width:520px){
+ .auth-redesign .auth-visual,.auth-redesign .visual-content{min-height:310px}
+ .auth-redesign .visual-content{padding:22px}
+ .auth-redesign .auth-showcase-brand img{width:44px;height:44px}
+ .auth-redesign .visual-message{margin:24px 0 12px}
+ .auth-redesign .visual-message h1{font-size:35px}
+ .auth-redesign .visual-message p{font-size:14px;line-height:1.55}
+ .auth-redesign .auth-entry{padding:8px}
+ .auth-redesign .compact-auth-card{padding:20px 16px}
+ .auth-redesign .grid-2{gap:8px}
+ .auth-redesign .auth-form label{font-size:12px}
+}
