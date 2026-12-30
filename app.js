@@ -1574,32 +1574,61 @@ async function renderReports(){
   }
 }
 
-function renderSettings(){
+async function renderSettings(){
   if(!["admin","super_admin"].includes(currentUser.role)){
     $("#content").innerHTML=emptyState("Access restricted","Settings are available to Admin and Super Admin.");
     return;
   }
   const connected=Boolean(window.ETHAN_BACKEND?.ready);
-  $("#content").innerHTML=pageHead("Settings","Academy identity and platform connection status.")+`
+  $("#content").innerHTML=pageHead("Settings","Manage the Academy identity centrally. Changes are saved to the Neon database.")+`
    <div class="settings-layout">
-    <div class="settings-section">
-      <h3>Academy</h3>
-      <label>Academy Name<input id="academyNameSetting" value="Ethan Digital Academy"></label>
-      <label>Website<input id="academyWebsiteSetting" value="https://ethandigitalacademy.org"></label>
-      <button class="primary-btn" id="saveAcademySettings">Save Settings</button>
-    </div>
-    <div class="settings-section">
+    <section class="settings-section card" style="padding:24px">
+      <h3>Academy identity</h3>
+      <p class="muted">These details are shared across authorised Academy administrators and devices.</p>
+      <label>Academy Name<input id="academyNameSetting" maxlength="160" value="Ethan Digital Academy"></label>
+      <label>Website<input id="academyWebsiteSetting" type="url" placeholder="https://example.org" value="https://ethandigitalacademy.org"></label>
+      <div id="academySettingsMessage" class="form-message" role="status" aria-live="polite"></div>
+      <button type="button" class="primary-btn" id="saveAcademySettings" ${connected?"":"disabled"}>Save Settings</button>
+    </section>
+    <section class="settings-section card" style="padding:24px">
       <h3>Platform Status</h3>
       <p><span class="badge ${connected?"green":"gold"}">${connected?"Neon Connected":"Neon Not Connected"}</span></p>
-      <p class="muted">${connected?"Authentication and database services are connected.":"Check the dedicated Neon project and Vercel server environment if the service is unavailable."}</p>
-    </div>
+      <p class="muted">${connected?"Academy settings are stored centrally in Neon.":"Check the dedicated Neon project and Vercel server environment if the service is unavailable."}</p>
+      <p class="muted">Only Admin and Super Admin accounts can read or update these organisation-wide settings.</p>
+    </section>
    </div>`;
-  $("#saveAcademySettings").onclick=()=>{
-    localStorage.setItem("ethan_academy_settings",JSON.stringify({
-      name:$("#academyNameSetting").value.trim(),
-      website:$("#academyWebsiteSetting").value.trim()
-    }));
-    alert("Settings saved in this browser.");
+  const nameInput=$("#academyNameSetting"),websiteInput=$("#academyWebsiteSetting");
+  const message=$("#academySettingsMessage"),save=$("#saveAcademySettings");
+  if(!connected){
+    message.textContent=window.ETHAN_BACKEND?.error||"The Neon service is unavailable.";
+    message.className="form-message error";
+    return;
+  }
+  try{
+    const settings=await window.ETHAN_BACKEND.getAcademySettings();
+    if(settings){
+      nameInput.value=settings.academy_name||"Ethan Digital Academy";
+      websiteInput.value=settings.website_url||"https://ethandigitalacademy.org";
+    }
+  }catch(error){
+    message.textContent=error.message||"Saved Academy settings could not be loaded.";
+    message.className="form-message error";
+  }
+  save.onclick=async()=>{
+    const name=nameInput.value.trim(),website=websiteInput.value.trim();
+    if(name.length<2){message.textContent="Enter an Academy name with at least 2 characters.";message.className="form-message error";return;}
+    let parsed;
+    try{parsed=new URL(website);}catch(_){message.textContent="Enter a valid website URL beginning with https://.";message.className="form-message error";return;}
+    if(!["https:","http:"].includes(parsed.protocol)){message.textContent="Use a website URL beginning with https://.";message.className="form-message error";return;}
+    save.disabled=true;save.textContent="Saving…";message.textContent="";message.className="form-message";
+    try{
+      await window.ETHAN_BACKEND.saveAcademySettings({academyName:name,websiteUrl:parsed.href});
+      message.textContent="Academy settings saved to Neon successfully.";
+      message.className="form-message success";
+    }catch(error){
+      message.textContent=error.message||"Settings could not be saved. Please try again.";
+      message.className="form-message error";
+    }finally{save.disabled=false;save.textContent="Save Settings";}
   };
 }
 
