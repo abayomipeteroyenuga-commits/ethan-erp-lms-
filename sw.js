@@ -1,4 +1,4 @@
-const CACHE = "ethan-learn-neon-v36";
+const CACHE = "ethan-learn-neon-v37";
 const ASSETS = [
   "./","./index.html","./styles.css?v=20261230-timetable-v1","./app.js?v=20261230-settings-v1","./config.js",
   "./neon-client.js","./neon-sdk.bundle.js","./course-narration-data.js","./digital-learning.js","./assets/ethan-logo.jpeg"
