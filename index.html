@@ -12,97 +12,72 @@
 </head>
 <body>
   <div id="app">
-    <section id="authScreen" class="auth-shell modern-auth">
-
-      <div class="auth-main">
-        <div class="auth-brand-panel">
-          <div class="auth-hero-inner">
-            <div class="auth-showcase-brand"><img src="assets/ethan-logo.jpeg" alt="Ethan Digital Academy emblem" /><div><strong>ETHAN LEARN</strong><span>LEARN. BUILD. GROW. LEAD.</span></div></div>
-            <span class="eyebrow hero-kicker">THE DIGITAL LEARNING PLATFORM</span>
-            <h1>Build skills that move your <span>future forward.</span></h1>
-            <p class="hero-lead">A professional learning space for students, working professionals and business owners. Learn practical digital skills through structured courses, guided lessons and real-world assessments.</p>
-
-            <div class="hero-benefits">
-              <div class="benefit-item"><span class="benefit-icon">01</span><div><strong>Learn with direction</strong><small>Explore professional courses and follow clear learning paths at your own pace.</small></div></div>
-              <div class="benefit-item"><span class="benefit-icon">02</span><div><strong>Practise what matters</strong><small>Use guided study materials, practical assignments, quizzes and assessments.</small></div></div>
-              <div class="benefit-item"><span class="benefit-icon">03</span><div><strong>See your progress</strong><small>Access your personal workspace and keep your learning activity organised.</small></div></div>
-            </div>
-            <div class="auth-learning-note">
-              <span class="auth-learning-note-label">YOUR LEARNING JOURNEY</span>
-              <div class="auth-journey"><span>Discover</span><i>→</i><span>Learn</span><i>→</i><span>Practise</span><i>→</i><span>Grow</span></div>
-              <p>One account gives you a clear starting point for your learning journey. Create your account to get started, or sign in to continue where you left off.</p>
-            </div>
-
-            
+    <section id="authScreen" class="auth-shell modern-auth auth-redesign">
+      <div class="auth-visual">
+        <img class="learners-photo" src="https://images.unsplash.com/photo-1529390079861-591de354faf5?auto=format&fit=crop&w=1800&q=85" alt="Learners studying together in a modern classroom" />
+        <div class="visual-shade"></div>
+        <div class="visual-content">
+          <div class="auth-showcase-brand">
+            <img src="assets/ethan-logo.jpeg" alt="Ethan Digital Academy emblem" />
+            <div><strong>ETHAN LEARN</strong><span>LEARN. BUILD. GROW. LEAD.</span></div>
           </div>
+          <div class="visual-message">
+            <span class="eyebrow">LEARN TODAY. LEAD TOMORROW.</span>
+            <h1>Make your next skill your <em>greatest advantage.</em></h1>
+            <p>Practical digital learning, expert-guided courses and a clear path from knowledge to confidence.</p>
+          </div>
+          <div class="visual-foot"><span>DISCOVER</span><b>·</b><span>LEARN</span><b>·</b><span>PRACTISE</span><b>·</b><span>GROW</span></div>
         </div>
+      </div>
 
-        <div class="auth-card-wrap">
-          <div class="auth-card professional-card">
-            <div class="auth-card-brand">
-              <span class="auth-card-eyebrow">YOUR LEARNING ACCOUNT</span>
-              <div><strong>Welcome back</strong><small>Sign in or create your free ETHAN LEARN account</small></div>
-            </div>
-
-            <div class="auth-tabs">
-  <button class="auth-tab active" data-auth-tab="signin">Sign In</button>
-  <button class="auth-tab" data-auth-tab="signup">Create Account</button>
-</div>
-
-            <form id="signinForm" class="auth-form">
-              <div class="auth-heading"><h2>Sign in to your portal</h2><p>Use your free Ethan LMS account. Your role opens the correct workspace automatically.</p></div>
-              <label>Email address
-                <input type="email" id="signinEmail" required autocomplete="email" placeholder="name@example.com" />
-              </label>
-              <label>Password
-                <div class="password-field">
-                  <input type="password" id="signinPassword" required autocomplete="current-password" placeholder="Enter your password" />
-                  <button type="button" class="text-btn toggle-password" data-target="signinPassword">Show</button>
-                </div>
-              </label>
-              <div class="form-row between auth-options">
-                <label class="checkbox"><input type="checkbox" id="rememberMe" /> Remember me</label>
-                <button type="button" id="forgotPasswordBtn" class="text-btn">Forgot password?</button>
-              </div>
-              <button type="submit" class="primary-btn full auth-submit">Sign In Securely <span>→</span></button>
-              <p id="signinMessage" class="form-message" role="status" aria-live="polite"></p>
-              
-            </form>
-
-            <form id="signupForm" class="auth-form hidden">
-              <div class="auth-heading">
-                <h2>Create your account</h2>
-                <p>Create a free account as a Student, Professional or Business Owner. Browse the 100-course catalogue and pay only for the courses you choose.</p>
-              </div>
-              <div class="grid-2">
-                <label>First name<input type="text" id="firstName" required autocomplete="given-name" placeholder="First name" /></label>
-                <label>Last name<input type="text" id="lastName" required autocomplete="family-name" placeholder="Last name" /></label>
-              </div>
-              <label>Email address<input type="email" id="signupEmail" required autocomplete="email" placeholder="name@example.com" /></label>
-              <label>Phone number<input type="tel" id="signupPhone" required autocomplete="tel" inputmode="tel" placeholder="Phone number" /></label>
-              <label>Register as
-                <select id="signupRole" required>
-                  <option value="student">Student</option>
-                  <option value="professional">Professional</option>
-                  <option value="business_owner">Business Owner</option>
-                </select>
-              </label>
-              <label>Password
-                <div class="password-field">
-                  <input type="password" id="signupPassword" required minlength="8" autocomplete="new-password" placeholder="Minimum 8 characters" />
-                  <button type="button" class="text-btn toggle-password" data-target="signupPassword">Show</button>
-                </div>
-              </label>
-              <label>Confirm password<input type="password" id="confirmPassword" required minlength="8" autocomplete="new-password" placeholder="Repeat password" /></label>
-              <label class="checkbox terms-row"><input type="checkbox" id="termsCheck" required /> I agree to the terms and privacy policy.</label>
-              <button type="submit" class="primary-btn full auth-submit">Create Account <span>→</span></button>
-              <p id="signupMessage" class="form-message" role="status" aria-live="polite"></p>
-            </form>
-
-            <div class="auth-footer-line">© 2026, powered by <strong>ETHAN DIGITALS</strong></div>
+      <div class="auth-entry">
+        <div class="auth-card professional-card compact-auth-card">
+          <div class="auth-card-brand">
+            <span class="auth-card-eyebrow">YOUR LEARNING STARTS HERE</span>
+            <div><strong>Welcome to ETHAN LEARN</strong><small>Sign in to continue or create your learner account.</small></div>
           </div>
-</div>
-</section>
+          <div class="auth-tabs" role="tablist" aria-label="Account access">
+            <button class="auth-tab active" type="button" data-auth-tab="signin" role="tab" aria-selected="true">Sign In</button>
+            <button class="auth-tab" type="button" data-auth-tab="signup" role="tab" aria-selected="false">Create Account</button>
+          </div>
+
+          <form id="signinForm" class="auth-form">
+            <div class="auth-heading"><h2>Sign in</h2><p>Access your personalised learning workspace.</p></div>
+            <label>Email address<input type="email" id="signinEmail" required autocomplete="email" placeholder="name@example.com" /></label>
+            <label>Password
+              <div class="password-field"><input type="password" id="signinPassword" required autocomplete="current-password" placeholder="Enter your password" /><button type="button" class="text-btn toggle-password" data-target="signinPassword">Show</button></div>
+            </label>
+            <div class="form-row between auth-options">
+              <label class="checkbox"><input type="checkbox" id="rememberMe" /> Remember me</label>
+              <button type="button" id="forgotPasswordBtn" class="text-btn">Forgot password?</button>
+            </div>
+            <button type="submit" class="primary-btn full auth-submit">Sign In <span>→</span></button>
+            <p id="signinMessage" class="form-message" role="status" aria-live="polite"></p>
+          </form>
+
+          <form id="signupForm" class="auth-form hidden">
+            <div class="auth-heading"><h2>Create your account</h2><p>Join ETHAN LEARN and start building practical skills.</p></div>
+            <div class="grid-2">
+              <label>First name<input type="text" id="firstName" required autocomplete="given-name" placeholder="First name" /></label>
+              <label>Last name<input type="text" id="lastName" required autocomplete="family-name" placeholder="Last name" /></label>
+            </div>
+            <label>Email address<input type="email" id="signupEmail" required autocomplete="email" placeholder="name@example.com" /></label>
+            <div class="grid-2">
+              <label>Phone number<input type="tel" id="signupPhone" required autocomplete="tel" inputmode="tel" placeholder="Phone number" /></label>
+              <label>Account type<select id="signupRole" required><option value="student">Student</option><option value="professional">Professional</option><option value="business_owner">Business Owner</option></select></label>
+            </div>
+            <div class="grid-2">
+              <label>Password<div class="password-field"><input type="password" id="signupPassword" required minlength="8" autocomplete="new-password" placeholder="At least 8 characters" /><button type="button" class="text-btn toggle-password" data-target="signupPassword">Show</button></div></label>
+              <label>Confirm password<input type="password" id="confirmPassword" required minlength="8" autocomplete="new-password" placeholder="Repeat password" /></label>
+            </div>
+            <label class="checkbox terms-row"><input type="checkbox" id="termsCheck" required /> I agree to the terms and privacy policy.</label>
+            <button type="submit" class="primary-btn full auth-submit">Create Account <span>→</span></button>
+            <p id="signupMessage" class="form-message" role="status" aria-live="polite"></p>
+          </form>
+          <div class="auth-footer-line">© 2026 ETHAN LEARN · Powered by <strong>ETHAN DIGITALS</strong></div>
+        </div>
+      </div>
+    </section>
 
 <section id="portal" class="portal hidden">
       <aside class="sidebar" id="sidebar">
