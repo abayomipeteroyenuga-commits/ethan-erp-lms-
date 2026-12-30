@@ -5,7 +5,7 @@
     if(window.__ETHAN_APP_SCRIPT_STARTED)return;
     window.__ETHAN_APP_SCRIPT_STARTED=true;
     const script=document.createElement("script");
-    script.src="./app.js?v=20261230-timetable-v2";
+    script.src="./app.js?v=20261230-settings-v1";
     script.onload=()=>{
       const classroom=document.createElement("script");
       classroom.src="./digital-learning.js?v=20261228-vercel-auth";
@@ -334,6 +334,21 @@
           student_id:studentId,lesson_id:lessonId,completed:Boolean(completed),
           completed_at:completed?new Date().toISOString():null
         },{onConflict:"student_id,lesson_id"}).select().single();
+        if(error)throw error;return data;
+      },
+      async getAcademySettings(){
+        const {data,error}=await client.from("academy_settings")
+          .select("id,academy_name,website_url,updated_at").eq("id","academy").maybeSingle();
+        if(error)throw error;return data||null;
+      },
+      async saveAcademySettings({academyName,websiteUrl}){
+        const session=await backend.getSession();
+        const userId=session?.user?.id;
+        if(!userId)throw new Error("Sign in again before saving Academy settings.");
+        const {data,error}=await client.from("academy_settings").upsert({
+          id:"academy",academy_name:String(academyName||"").trim(),
+          website_url:String(websiteUrl||"").trim(),updated_by:userId,updated_at:new Date().toISOString()
+        },{onConflict:"id"}).select("id,academy_name,website_url,updated_at").single();
         if(error)throw error;return data;
       },
       async listTimetableEvents(){
