@@ -3313,3 +3313,51 @@ body:has(.modern-auth){background:#fff!important}
   }
   .modern-auth .auth-brand-panel{justify-content:flex-start!important}
 }
+
+
+/* ETHAN LEARN — align the brand panel with the full account form on desktop */
+@media (min-width: 981px) {
+  .modern-auth .auth-brand-panel {
+    display:flex!important;
+    flex-direction:column!important;
+    align-items:stretch!important;
+    justify-content:flex-start!important;
+  }
+  .modern-auth .auth-hero-inner {
+    width:100%!important;
+    max-width:680px!important;
+    flex:1 1 auto!important;
+    height:100%!important;
+    min-height:calc(100vh - 2 * clamp(44px,5vw,76px))!important;
+    box-sizing:border-box!important;
+    display:flex!important;
+    flex-direction:column!important;
+    justify-content:space-between!important;
+    gap:clamp(20px,2.5vh,34px)!important;
+    margin:0 auto!important;
+  }
+  .modern-auth .auth-card-wrap {
+    align-self:stretch!important;
+    height:auto!important;
+  }
+  .modern-auth .auth-showcase-brand {
+    margin:0!important;
+  }
+  .modern-auth .hero-kicker,
+  .modern-auth .hero-benefits,
+  .modern-auth .auth-learning-note {
+    margin-top:0!important;
+  }
+}
+@media (max-width:980px) {
+  .modern-auth .auth-brand-panel {
+    display:block!important;
+  }
+  .modern-auth .auth-hero-inner {
+    flex:none!important;
+    height:auto!important;
+    min-height:0!important;
+    justify-content:flex-start!important;
+    gap:24px!important;
+  }
+}
