@@ -468,20 +468,21 @@ async function renderDashboard(){
     const completedLessonIds=new Set(progress.filter(p=>p.completed).map(p=>String(p.lesson_id)));
     let totalLessons=0,completedLessons=0;
     if(myCourses.length&&backend?.ready){
-      const moduleSets=await Promise.all(myCourses.filter(c=>c.id).map(c=>loadMetric("listCourseModules",c.id)));
-      moduleSets.forEach(modules=>{
-        if(!Array.isArray(modules))return;
-        modules.forEach(module=>(module.lessons||[]).filter(lesson=>lesson.published!==false).forEach(lesson=>{
-          totalLessons++;
-          if(completedLessonIds.has(String(lesson.id)))completedLessons++;
+      const enrolledCourses=myCourses.filter(c=>c.id);
+      const moduleSets=await Promise.all(enrolledCourses.map(c=>loadMetric("listCourseModules",c.id)));
+      enrolledCourses.forEach((course,index)=>{
+        let courseTotal=0,courseCompleted=0;
+        const modules=moduleSets[index];
+        if(Array.isArray(modules))modules.forEach(module=>(module.lessons||[]).filter(lesson=>lesson.published!==false).forEach(lesson=>{
+          courseTotal++;
+          if(completedLessonIds.has(String(lesson.id)))courseCompleted++;
         }));
+        totalLessons+=courseTotal;
+        completedLessons+=courseCompleted;
+        course.progress=courseTotal?Math.round(courseCompleted/courseTotal*100):0;
       });
     }
     const average=totalLessons?Math.round(completedLessons/totalLessons*100):0;
-    myCourses.forEach(course=>{
-      const modulesIndex=myCourses.indexOf(course);
-      course.progress=totalLessons?average:Number(course.progress||0);
-    });
     $("#content").innerHTML=
       '<section class="hero-card"><div><span class="eyebrow">YOUR LEARNING WORKSPACE</span><h1>Welcome back, '+escHtml(currentUser.firstName||"Learner")+'</h1><p>'+(myCourses.length?"Continue your approved courses, complete practical work and track your progress.":"Your account is ready. Choose a course, submit payment details and wait for approval to unlock the classroom.")+'</p><small class="muted">'+updatedLabel+'</small></div><button type="button" class="secondary-btn" onclick="navigate(\''+(myCourses.length?"lms":"catalogue")+'\')">'+(myCourses.length?"Continue Learning":"Browse Course Catalogue")+'</button></section>'+
       '<div class="stats-grid">'+
