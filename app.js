@@ -209,6 +209,7 @@ const adminNav = [
   ["payments","💳","Course Payments"],
   ["results","📊","Results"],
   ["certificates","🎓","Certificates"],
+  ["reports","📑","Reports"],
   ["announcements","📣","Announcements"],
   ["settings","⚙","Settings"]
 ];
@@ -372,7 +373,7 @@ function navigate(page){
 function stat(label,value,sub,icon){return `<div class="stat-card"><div class="stat-icon">${icon}</div><div><small class="stat-label">${label}</small><strong class="stat-value">${value}</strong><span class="stat-sub">${sub}</span></div></div>`}
 function pageHead(title,desc,action=""){return `<div class="page-title-block"><div class="toolbar"><div><h1>${title}</h1><p class="muted">${desc}</p></div>${action}</div></div>`}
 
-function renderDashboard(){
+async function renderDashboard(){
   const role=currentUser?.role||"student";
   const students=Array.isArray(data.students)?data.students:[];
   const courses=(Array.isArray(data.courses)?data.courses:[]).filter(c=>c && c.published!==false);
@@ -381,11 +382,25 @@ function renderDashboard(){
   const verified=payments.filter(p=>["verified","confirmed","paid"].includes(String(p.status||"").toLowerCase())||p.verified===true);
   const revenue=verified.reduce((sum,p)=>sum+Number(p.amount||0),0);
   const money=new Intl.NumberFormat("en-NG",{style:"currency",currency:"NGN",maximumFractionDigits:0}).format(revenue);
+  const backend=window.ETHAN_BACKEND;
+  const loadMetric=async(name,...args)=>{
+    if(!backend?.ready||typeof backend[name]!=="function")return null;
+    try{return await backend[name](...args);}
+    catch(error){console.warn("Dashboard metric unavailable:",name,error);return null;}
+  };
+  const countLabel=value=>Array.isArray(value)?String(value.length):"—";
+  const updatedLabel="Updated "+new Date().toLocaleString();
 
   if(role==="admin"||role==="super_admin"){
+    const [assignments,submissions,quizzes,attempts,attendance,results,certificates]=await Promise.all([
+      loadMetric("listAssignments"),loadMetric("listAssignmentSubmissions"),loadMetric("listQuizzes"),
+      loadMetric("listQuizAttempts"),loadMetric("listAttendance"),loadMetric("listResults"),loadMetric("listCertificates")
+    ]);
+    const pendingGrading=Array.isArray(submissions)?submissions.filter(s=>s.score===null||s.score===undefined).length:null;
+    const publishedQuizzes=Array.isArray(quizzes)?quizzes.filter(q=>q.published).length:null;
     const links=[
       ["Learners","students","View registrations and learner profiles"],
-      ["Courses","courses","Open the 100-course catalogue"],
+      ["Courses","courses","Open the Academy course catalogue"],
       ["Upload Course","course-upload","Attach a complete course PDF manual"],
       ["Learning Content","lms","Open modules, lessons and study materials"],
       ["Assignments","assignments","Create practical work and review submissions"],
@@ -395,6 +410,7 @@ function renderDashboard(){
       ["Certificates","certificates","Issue and verify learner certificates"],
       ["Announcements","announcements","Publish Academy notices"],
       ["Staff Management","staff","Manage instructor and administrator roles"],
+      ["Reports","reports","Review Academy performance and records"],
       ["Settings","settings","View Academy and platform settings"]
     ];
     const shortcuts=links.map(([label,page,description])=>
@@ -404,47 +420,124 @@ function renderDashboard(){
       '<div class="section-row"><strong>'+escHtml(p.student||"Learner")+'</strong><span>'+escHtml(p.description||p.reference||"Course payment")+'</span><small class="muted">₦'+Number(p.amount||0).toLocaleString("en-NG")+' · '+escHtml(p.status||"Verified")+'</small></div>'
     ).join("");
     $("#content").innerHTML=
-      '<section class="hero-card"><div><span class="eyebrow">ETHAN DIGITAL ACADEMY · LEARNING OPERATIONS</span><h1>Welcome back, '+escHtml(currentUser.firstName||"Administrator")+'</h1><p>Manage the Academy catalogue, learner records, course materials and academic activity.</p></div><div class="hero-actions"><button type="button" class="secondary-btn" onclick="navigate(\'courses\')">Open Course Library</button><button type="button" class="secondary-btn" onclick="navigate(\'course-upload\')">Upload Course Manual</button></div></section>'+
+      '<section class="hero-card"><div><span class="eyebrow">ETHAN DIGITAL ACADEMY · LEARNING OPERATIONS</span><h1>Welcome back, '+escHtml(currentUser.firstName||"Administrator")+'</h1><p>Monitor learner activity, course delivery, assessments and payments from one workspace.</p><small class="muted">'+updatedLabel+'</small></div><div class="hero-actions"><button type="button" class="secondary-btn" onclick="navigate(\'courses\')">Open Course Library</button><button type="button" class="secondary-btn" onclick="navigate(\'reports\')">View Reports</button><button type="button" class="secondary-btn" onclick="navigate(\'dashboard\')">Refresh</button></div></section>'+
       '<div class="stats-grid">'+
-        stat("Registered Learners",String(students.length),"Real learner records","👥")+
-        stat("Published Courses",String(courses.length),"Live course catalogue","📚")+
+        stat("Registered Learners",String(students.length),"Live learner records","👥")+
+        stat("Published Courses",String(courses.length),"Available course catalogue","📚")+
         stat("Instructors",String(instructors.length),"Authorised teaching staff","🧑‍🏫")+
-        stat("Verified Payments",money,String(verified.length)+" verified payment records","💳")+
+        stat("Verified Revenue",money,String(verified.length)+" verified payments","💳")+
       '</div>'+
       '<div class="dashboard-grid">'+
-        '<section class="card"><div class="card-head"><h3>Academy Modules</h3><span class="badge blue">Live workspace</span></div><div class="quick-grid">'+shortcuts+'</div></section>'+
+        '<section class="card"><div class="card-head"><h3>Learning Operations</h3><span class="badge blue">Live workspace</span></div><div class="stats-grid">'+
+          stat("Assignments",countLabel(assignments),"Available assignment records","📝")+
+          stat("Awaiting Grading",pendingGrading===null?"—":String(pendingGrading),"Submissions without a score","✍️")+
+          stat("Published Quizzes",publishedQuizzes===null?"—":String(publishedQuizzes),"Available assessments","✅")+
+          stat("Quiz Attempts",countLabel(attempts),"Recorded assessment attempts","📈")+
+          stat("Attendance Records",countLabel(attendance),"Recorded class attendance","📅")+
+          stat("Published Results",Array.isArray(results)?String(results.filter(r=>r.published!==false).length):"—","Learner result records","📊")+
+          stat("Certificates",countLabel(certificates),"Issued credentials","🎓")+
+        '</div></section>'+
         '<section class="card"><div class="card-head"><h3>Payment Activity</h3><button type="button" class="text-btn" onclick="navigate(\'payments\')">Open payments</button></div>'+
-          (recentPayments||emptyState("No verified payments yet","Verified learner course payments will appear here after the Superadmin confirms them."))+
+          (recentPayments||emptyState("No verified payments yet","Verified learner course payments will appear here after approval."))+
         '</section>'+
       '</div>'+
-      '<section class="card"><div class="card-head"><h3>Current Academy Data</h3><button type="button" class="text-btn" onclick="navigate(\'students\')">Open learner records</button></div>'+
-        '<p class="muted">This dashboard uses the live ETHAN LEARN database. Empty sections show zero until real accounts or records are created; no sample learners, staff or payments are added.</p>'+
-        '<div class="stats-grid">'+
-          stat("Learners",String(students.length),"Accounts registered","👥")+
-          stat("Course Modules",String((Array.isArray(data.courses)?data.courses:[]).length),"Course records loaded","📖")+
-          stat("Payment Records",String(payments.length),"All recorded payments","🧾")+
-          stat("Announcements",String((Array.isArray(data.announcements)?data.announcements:[]).length),"Published notices","📣")+
-        '</div></section>';
+      '<div class="dashboard-grid"><section class="card"><div class="card-head"><h3>Academy Modules</h3><span class="muted">Quick access</span></div><div class="quick-grid">'+shortcuts+'</div></section>'+
+      '<section class="card"><div class="card-head"><h3>Data & Reporting</h3><button type="button" class="text-btn" onclick="navigate(\'reports\')">Open reports</button></div>'+
+        '<p class="muted">Use the live module records to review learner registrations, course delivery, attendance, assessment outcomes, certificates and finance activity.</p>'+
+        '<p class="muted">A dash indicates that a metric could not be retrieved; it is not treated as zero.</p></section></div>';
     return;
   }
+
   if(role==="student"){
     const myCourses=studentCourses();
-    const average=myCourses.length?Math.round(myCourses.reduce((n,c)=>n+Number(c.progress||0),0)/myCourses.length):0;
+    const studentId=portalState.myStudent?.id;
+    const [assignmentsRaw,submissionsRaw,quizzesRaw,attemptsRaw,certificatesRaw,progressRaw]=await Promise.all([
+      loadMetric("listAssignments"),loadMetric("listAssignmentSubmissions"),loadMetric("listQuizzes"),
+      loadMetric("listQuizAttempts"),studentId?loadMetric("listCertificates",studentId):Promise.resolve(null),
+      studentId?loadMetric("listMyLessonProgress",studentId):Promise.resolve(null)
+    ]);
+    const enrolledIds=new Set(myCourses.map(c=>String(c.id||c.code)));
+    const assignments=Array.isArray(assignmentsRaw)?assignmentsRaw.filter(a=>a.published!==false&&enrolledIds.has(String(a.course_id||a.course?.id||""))):null;
+    const submissions=Array.isArray(submissionsRaw)?submissionsRaw.filter(s=>!studentId||String(s.student_id)===String(studentId)):null;
+    const submittedIds=new Set((submissions||[]).map(s=>String(s.assignment_id)));
+    const pendingAssignments=assignments?assignments.filter(a=>!submittedIds.has(String(a.id))):null;
+    const quizzes=Array.isArray(quizzesRaw)?quizzesRaw.filter(q=>q.published&&enrolledIds.has(String(q.course_id||q.course?.id||""))):null;
+    const attempts=Array.isArray(attemptsRaw)?attemptsRaw:[];
+    const passedAttempts=attempts.filter(a=>a.passed===true).length;
+    const progress=Array.isArray(progressRaw)?progressRaw:[];
+    const completedLessonIds=new Set(progress.filter(p=>p.completed).map(p=>String(p.lesson_id)));
+    let totalLessons=0,completedLessons=0;
+    if(myCourses.length&&backend?.ready){
+      const moduleSets=await Promise.all(myCourses.filter(c=>c.id).map(c=>loadMetric("listCourseModules",c.id)));
+      moduleSets.forEach(modules=>{
+        if(!Array.isArray(modules))return;
+        modules.forEach(module=>(module.lessons||[]).filter(lesson=>lesson.published!==false).forEach(lesson=>{
+          totalLessons++;
+          if(completedLessonIds.has(String(lesson.id)))completedLessons++;
+        }));
+      });
+    }
+    const average=totalLessons?Math.round(completedLessons/totalLessons*100):0;
+    myCourses.forEach(course=>{
+      const modulesIndex=myCourses.indexOf(course);
+      course.progress=totalLessons?average:Number(course.progress||0);
+    });
     $("#content").innerHTML=
-      '<section class="hero-card"><div><span class="eyebrow">STUDENT PORTAL</span><h1>Welcome back, '+escHtml(currentUser.firstName||"Learner")+'</h1><p>'+(myCourses.length?"Your approved course access is active. Continue learning below.":"Your account is ready. Choose a course, make payment and submit the transfer reference for Superadmin approval.")+'</p></div><button type="button" class="secondary-btn" onclick="navigate(\''+(myCourses.length?"lms":"catalogue")+'\')">'+(myCourses.length?"Continue Learning":"Browse Course Catalogue")+'</button></section>'+
-      '<div class="stats-grid">'+stat("My Courses",String(myCourses.length),"Approved enrolments","📚")+stat("Average Progress",average+"%","Across approved courses","📈")+stat("Assignments","—","Open assignments module","📝")+stat("Certificates","—","Open certificate wallet","🎓")+'</div>'+
-      (myCourses.length?'<div class="card"><div class="card-head"><h3>My Courses</h3></div>'+courseCards(myCourses)+'</div>':emptyState("Choose a course to get started","Your learner account is free. Course lessons and assessments unlock after the Superadmin verifies payment for the selected course.",'<button type="button" class="primary-btn" onclick="navigate(\'catalogue\')">Browse Course Catalogue</button>'));
+      '<section class="hero-card"><div><span class="eyebrow">YOUR LEARNING WORKSPACE</span><h1>Welcome back, '+escHtml(currentUser.firstName||"Learner")+'</h1><p>'+(myCourses.length?"Continue your approved courses, complete practical work and track your progress.":"Your account is ready. Choose a course, submit payment details and wait for approval to unlock the classroom.")+'</p><small class="muted">'+updatedLabel+'</small></div><button type="button" class="secondary-btn" onclick="navigate(\''+(myCourses.length?"lms":"catalogue")+'\')">'+(myCourses.length?"Continue Learning":"Browse Course Catalogue")+'</button></section>'+
+      '<div class="stats-grid">'+
+        stat("My Courses",String(myCourses.length),"Approved enrolments","📚")+
+        stat("Learning Progress",totalLessons?average+"%":"—",totalLessons?completedLessons+" of "+totalLessons+" lessons completed":"Progress appears after lessons are published","📈")+
+        stat("Pending Assignments",countLabel(pendingAssignments),"Practical tasks not yet submitted","📝")+
+        stat("Available Quizzes",countLabel(quizzes),"Published course assessments","✅")+
+        stat("Quizzes Passed",String(passedAttempts),"Successful attempts recorded","🏆")+
+        stat("Certificates",countLabel(certificatesRaw),"Credentials awarded to you","🎓")+
+      '</div>'+
+      (myCourses.length?'<div class="card"><div class="card-head"><h3>Continue Learning</h3><button type="button" class="text-btn" onclick="navigate(\'courses\')">View all courses</button></div>'+courseCards(myCourses)+'</div>':emptyState("Choose a course to get started","Your learner account is free. Course lessons and assessments unlock after the Superadmin verifies payment for the selected course.",'<button type="button" class="primary-btn" onclick="navigate(\'catalogue\')">Browse Course Catalogue</button>'))+
+      '<div class="card"><div class="card-head"><h3>Your Study Tools</h3><span class="muted">Quick access</span></div><div class="quick-grid">'+
+        '<button type="button" class="quick-card" onclick="navigate(\'assignments\')"><strong>Assignments</strong><p class="muted">View and submit practical work</p></button>'+
+        '<button type="button" class="quick-card" onclick="navigate(\'quizzes\')"><strong>Quizzes & Exams</strong><p class="muted">Take published assessments</p></button>'+
+        '<button type="button" class="quick-card" onclick="navigate(\'results\')"><strong>Results</strong><p class="muted">Review published scores</p></button>'+
+        '<button type="button" class="quick-card" onclick="navigate(\'certificates\')"><strong>Certificates</strong><p class="muted">View earned credentials</p></button>'+
+      '</div></div>';
     return;
   }
+
   if(role==="instructor"){
+    const [assignments,submissions,quizzes,attempts,attendance]=await Promise.all([
+      loadMetric("listAssignments"),loadMetric("listAssignmentSubmissions"),loadMetric("listQuizzes"),
+      loadMetric("listQuizAttempts"),loadMetric("listAttendance")
+    ]);
+    const pendingGrading=Array.isArray(submissions)?submissions.filter(s=>s.score===null||s.score===undefined).length:null;
+    const publishedQuizzes=Array.isArray(quizzes)?quizzes.filter(q=>q.published).length:null;
+    const links=[
+      ["Course Library","courses","Review available course content"],
+      ["Learning Content","lms","Build modules and lessons"],
+      ["Assignments","assignments","Create tasks and grade submissions"],
+      ["Quizzes & Exams","quizzes","Create and publish assessments"],
+      ["Learners","students","Review learner records"],
+      ["Attendance","attendance","Monitor class participation"],
+      ["Results","results","Review academic outcomes"],
+      ["Announcements","announcements","Publish course updates"]
+    ];
+    const shortcuts=links.map(([label,page,description])=>'<button type="button" class="quick-card" onclick="navigate(\''+page+'\')"><strong>'+label+'</strong><p class="muted">'+description+'</p></button>').join("");
     $("#content").innerHTML=
-      '<section class="hero-card"><div><span class="eyebrow">INSTRUCTOR PORTAL</span><h1>Welcome, '+escHtml(currentUser.firstName||"Instructor")+'</h1><p>Open your teaching tools, course library and assessment workspace.</p></div><button type="button" class="secondary-btn" onclick="navigate(\'lms\')">Open Learning Content</button></section>'+
-      '<div class="stats-grid">'+stat("Learner Records",String(students.length),"Live learner accounts","👥")+stat("Course Library",String(courses.length),"Published Academy courses","📚")+stat("Assignments", "Open module","Create and review practical work","📝")+stat("Quizzes","Open module","Manage published assessments","✅")+'</div>'+
-      '<div class="quick-grid"><button type="button" class="quick-card" onclick="navigate(\'courses\')"><strong>Course Library</strong><p class="muted">Open Academy courses</p></button><button type="button" class="quick-card" onclick="navigate(\'assignments\')"><strong>Assignments</strong><p class="muted">Create and review tasks</p></button><button type="button" class="quick-card" onclick="navigate(\'quizzes\')"><strong>Quizzes</strong><p class="muted">Manage knowledge checks</p></button></div>';
+      '<section class="hero-card"><div><span class="eyebrow">INSTRUCTOR WORKSPACE</span><h1>Welcome, '+escHtml(currentUser.firstName||"Instructor")+'</h1><p>Manage your teaching workflow, monitor learner submissions and keep assessments moving.</p><small class="muted">'+updatedLabel+'</small></div><button type="button" class="secondary-btn" onclick="navigate(\'assignments\')">Review Submissions</button></section>'+
+      '<div class="stats-grid">'+
+        stat("Learner Records",String(students.length),"Learner records visible to your account","👥")+
+        stat("Course Library",String(courses.length),"Available Academy courses","📚")+
+        stat("Assignments",countLabel(assignments),"Assignment records visible to you","📝")+
+        stat("Awaiting Grading",pendingGrading===null?"—":String(pendingGrading),"Submissions without a score","✍️")+
+        stat("Published Quizzes",publishedQuizzes===null?"—":String(publishedQuizzes),"Live assessments","✅")+
+        stat("Quiz Attempts",countLabel(attempts),"Recorded learner attempts","📈")+
+        stat("Attendance",countLabel(attendance),"Class attendance records","📅")+
+      '</div>'+
+      '<section class="card"><div class="card-head"><h3>Teaching Workspace</h3><span class="muted">Quick access</span></div><div class="quick-grid">'+shortcuts+'</div></section>';
     return;
   }
+
   $("#content").innerHTML=pageHead("Dashboard","Your ETHAN LEARN workspace.")+emptyState("Dashboard not available","Contact the Academy administrator to confirm your account role.");
 }
+
 function studentTable(list){
  return `<div class="card"><div class="table-wrap"><table class="data-table"><thead><tr><th>Student ID</th><th>Name</th><th>Program</th><th>Progress</th><th>Payment</th><th>Status</th></tr></thead><tbody>${list.map(s=>`<tr><td>${s.id}</td><td><strong>${s.name}</strong><br><small class="muted">${s.email}</small></td><td>${s.program}</td><td>${s.progress}%</td><td><span class="badge ${s.payment==="Paid"?"green":"gold"}">${s.payment}</span></td><td><span class="badge green">${s.status}</span></td></tr>`).join("")}</tbody></table></div></div>`;
 }
