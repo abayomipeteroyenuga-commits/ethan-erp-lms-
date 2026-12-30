@@ -3478,3 +3478,11 @@ body:has(.modern-auth){background:#fff!important}
  .timetable-form-footer{align-items:stretch;flex-direction:column}
  .timetable-form-footer button{width:100%}
 }
+
+
+/* Portal visibility guard: the public landing page must never overlay authenticated pages. */
+#authScreen.hidden,
+#portal.hidden,
+#courseCatalogue.hidden {
+  display: none !important;
+}
