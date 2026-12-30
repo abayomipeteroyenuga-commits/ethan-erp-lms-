@@ -1320,20 +1320,138 @@ function renderAnnouncements(){
     });
 }
 
-function renderReports(){
-  if(!["admin","super_admin"].includes(currentUser.role)){
+async function renderReports(){
+  if(!["admin","super_admin"].includes(currentUser?.role||"")){
     $("#content").innerHTML=emptyState("Access restricted","Reports are available to Admin and Super Admin.");
     return;
   }
-  $("#content").innerHTML=pageHead("Reports","Open live operational areas to review current academy records.")+
-  `<div class="module-links">
-    <button class="module-link" onclick="navigate('students')"><strong>Learner Records</strong><span>Review registrations and learner status →</span></button>
-    <button class="module-link" onclick="navigate('courses')"><strong>Course Catalogue</strong><span>Review courses and publication status →</span></button>
-    <button class="module-link" onclick="navigate('payments')"><strong>Payments & Allocations</strong><span>Review verified payments and enrolments →</span></button>
-    <button class="module-link" onclick="navigate('attendance')"><strong>Attendance</strong><span>Review attendance when records are available →</span></button>
-    <button class="module-link" onclick="navigate('results')"><strong>Results</strong><span>Review published assessment results →</span></button>
-    <button class="module-link" onclick="navigate('certificates')"><strong>Certificates</strong><span>Review issued certificates →</span></button>
-  </div>`;
+  const backend=window.ETHAN_BACKEND;
+  $("#content").innerHTML=pageHead("Reports & Analytics","Academy performance, learner outcomes and financial activity.")+
+    '<div class="card"><p class="muted">Loading live Academy reports…</p></div>';
+  if(!backend?.ready){
+    $("#content").innerHTML=pageHead("Reports & Analytics","Academy performance and operational reporting.")+
+      emptyState("Reporting service unavailable",backend?.error||"Reconnect to the LMS database and try again.");
+    return;
+  }
+  const fetchReport=async(name)=>{
+    try{return {rows:await backend[name](),error:null};}
+    catch(error){console.warn("Report source unavailable:",name,error);return {rows:[],error:error?.message||"Unavailable"};}
+  };
+  try{
+    const names=["listStudents","listCourses","listPayments","listAttendance","listResults","listCertificates","listAssignments","listAssignmentSubmissions","listQuizzes","listQuizAttempts"];
+    const loaded=await Promise.all(names.map(fetchReport));
+    const reportData={};
+    names.forEach((name,index)=>reportData[name]=loaded[index]);
+    const getRows=name=>Array.isArray(reportData[name]?.rows)?reportData[name].rows:[];
+    const courses=getRows("listCourses");
+    const students=getRows("listStudents");
+    const payments=getRows("listPayments");
+    const attendance=getRows("listAttendance");
+    const results=getRows("listResults");
+    const certificates=getRows("listCertificates");
+    const assignments=getRows("listAssignments");
+    const submissions=getRows("listAssignmentSubmissions");
+    const quizzes=getRows("listQuizzes");
+    const attempts=getRows("listQuizAttempts");
+    const dateOf=row=>row?.paid_at||row?.payment_date||row?.attendance_date||row?.issued_at||row?.completed_at||row?.submitted_at||row?.created_at||row?.date||"";
+    const validDate=value=>{const d=value?new Date(value):null;return d&&!Number.isNaN(d.getTime())?d:null;};
+    const studentName=row=>{
+      const p=row?.student?.profiles||row?.students?.profiles||row?.profiles||{};
+      return [p.first_name,p.last_name].filter(Boolean).join(" ")||row?.student?.student_no||row?.students?.student_no||row?.student_name||"Learner";
+    };
+    const courseId=row=>String(row?.course_id||row?.course?.id||row?.quiz?.course_id||"");
+    const courseName=row=>row?.course?.title||row?.quiz?.course?.title||courses.find(c=>String(c.id)===courseId(row))?.title||"General";
+    const amountOf=p=>Number(p?.amount||0);
+    const isVerified=p=>p?.verified===true||["verified","confirmed","paid"].includes(String(p?.status||"").toLowerCase());
+    const courseOptions=courses.map(c=>'<option value="'+escHtml(c.id)+'">'+escHtml((c.code?c.code+" — ":"")+c.title)+'</option>').join("");
+    const sourceOptions=[
+      ["payments","Payments"],["results","Results"],["attendance","Attendance"],
+      ["assignments","Assignments"],["submissions","Assignment Submissions"],
+      ["certificates","Certificates"],["quizzes","Quizzes"],["attempts","Quiz Attempts"]
+    ];
+    const unavailable=names.filter(n=>reportData[n].error);
+    const state={from:"",to:"",course:"",source:"payments"};
+    const inRange=row=>{
+      const d=validDate(dateOf(row));
+      if(state.from&&(!d||d<new Date(state.from+"T00:00:00")))return false;
+      if(state.to&&(!d||d>new Date(state.to+"T23:59:59.999")))return false;
+      if(state.course){
+        const id=courseId(row);
+        if(id!==state.course)return false;
+      }
+      return true;
+    };
+    const tableRows=()=>{
+      const source=state.source;
+      const rows=source==="payments"?payments:source==="results"?results:source==="attendance"?attendance:source==="assignments"?assignments:source==="submissions"?submissions:source==="certificates"?certificates:source==="quizzes"?quizzes:attempts;
+      return rows.filter(inRange);
+    };
+    const columns=()=>{
+      const source=state.source;
+      if(source==="payments")return [["Date",r=>dateOf(r)?new Date(dateOf(r)).toLocaleDateString():"—"],["Learner",studentName],["Course / Description",r=>r.description||courseName(r)],["Reference",r=>r.reference||"—"],["Amount",r=>"₦"+amountOf(r).toLocaleString("en-NG")],["Status",r=>isVerified(r)?"Verified":"Pending"]];
+      if(source==="results")return [["Date",r=>dateOf(r)?new Date(dateOf(r)).toLocaleDateString():"—"],["Learner",studentName],["Course",courseName],["Assessment",r=>r.assessment_name||"Assessment"],["Score",r=>Number(r.score||0)+"%"],["Grade",r=>r.grade||"—"],["Status",r=>r.status||"Published"]];
+      if(source==="attendance")return [["Date",r=>dateOf(r)?new Date(dateOf(r)).toLocaleDateString():"—"],["Learner",studentName],["Course",courseName],["Status",r=>r.status||"—"]];
+      if(source==="assignments")return [["Created",r=>dateOf(r)?new Date(dateOf(r)).toLocaleDateString():"—"],["Assignment",r=>r.title||"Assignment"],["Course",courseName],["Due",r=>r.due_at?new Date(r.due_at).toLocaleDateString():"—"],["Status",r=>r.published===false?"Draft":"Published"]];
+      if(source==="submissions")return [["Submitted",r=>dateOf(r)?new Date(dateOf(r)).toLocaleDateString():"—"],["Learner",studentName],["Assignment",r=>r.assignment?.title||"Assignment"],["Course",r=>r.assignment?.course_id?courses.find(c=>String(c.id)===String(r.assignment.course_id))?.title||"Course":"Course"],["Score",r=>r.score===null||r.score===undefined?"Pending":String(r.score)],["Status",r=>r.score===null||r.score===undefined?"Awaiting grading":"Graded"]];
+      if(source==="certificates")return [["Issued",r=>dateOf(r)?new Date(dateOf(r)).toLocaleDateString():"—"],["Learner",studentName],["Course",courseName],["Certificate ID",r=>r.certificate_no||"—"],["Status",r=>r.status||"Valid"]];
+      if(source==="quizzes")return [["Created",r=>dateOf(r)?new Date(dateOf(r)).toLocaleDateString():"—"],["Quiz",r=>r.title||"Quiz"],["Course",courseName],["Pass Mark",r=>Number(r.pass_mark||60)+"%"],["Status",r=>r.published?"Published":"Draft"]];
+      return [["Completed",r=>dateOf(r)?new Date(dateOf(r)).toLocaleDateString():"—"],["Learner",studentName],["Quiz",r=>r.quiz?.title||"Quiz"],["Score",r=>Number(r.score||0)+"%"],["Outcome",r=>r.passed?"Passed":"Not passed"]];
+    };
+    const render=()=>{
+      const filtered=tableRows(),verifiedFiltered=payments.filter(p=>inRange(p)&&isVerified(p));
+      const totalRevenue=verifiedFiltered.reduce((sum,p)=>sum+amountOf(p),0);
+      const averageScore=results.filter(r=>inRange(r)&&r.published!==false);
+      const avg=averageScore.length?averageScore.reduce((sum,r)=>sum+Number(r.score||0),0)/averageScore.length:0;
+      const present=attendance.filter(r=>inRange(r)&&String(r.status||"").toLowerCase()==="present").length;
+      const pending=submissions.filter(r=>inRange(r)&&(r.score===null||r.score===undefined)).length;
+      const activeCourses=courses.filter(c=>c.published!==false).length;
+      const metric=(label,value,note,icon)=>stat(label,String(value),note,icon);
+      const defs=columns();
+      const rowsHtml=filtered.map(row=>"<tr>"+defs.map(([,getter])=>"<td>"+escHtml(String(getter(row)??"—"))+"</td>").join("")+"</tr>").join("");
+      const heading=sourceOptions.find(x=>x[0]===state.source)?.[1]||"Records";
+      $("#reportKpis").innerHTML=
+        metric("Learner Records",students.length,"Registered learner accounts","👥")+
+        metric("Published Courses",activeCourses,"Available courses","📚")+
+        metric("Verified Revenue","₦"+totalRevenue.toLocaleString("en-NG"),verifiedFiltered.length+" verified payments in period","💳")+
+        metric("Average Result",averageScore.length?avg.toFixed(1)+"%":"—",averageScore.length+" published results","📊")+
+        metric("Attendance Present",present,present+" present records in period","📅")+
+        metric("Awaiting Grading",pending,"Unscored submissions in period","📝");
+      $("#reportTableTitle").textContent=heading+" ("+filtered.length+")";
+      $("#reportTableHead").innerHTML="<tr>"+defs.map(([label])=>"<th>"+escHtml(label)+"</th>").join("")+"</tr>";
+      $("#reportTableBody").innerHTML=rowsHtml||'<tr><td colspan="'+defs.length+'" class="muted">No matching records found for the selected filters.</td></tr>';
+      $("#reportEmptyHint").textContent=unavailable.length?"Some sources could not be loaded: "+unavailable.map(n=>n.replace("list","")).join(", ")+".":"Report data is retrieved live from the Academy database.";
+    };
+    $("#content").innerHTML=pageHead("Reports & Analytics","Explore Academy performance, learner outcomes and financial activity.")+
+      (unavailable.length?'<div class="card" style="margin-bottom:14px"><span class="badge gold">Partial data</span><p class="muted">Some report sources could not be loaded. Available sections remain usable.</p></div>':"")+
+      '<div id="reportKpis" class="stats-grid"></div>'+
+      '<section class="card" style="margin-bottom:16px"><div class="card-head"><h3>Report filters</h3><span class="muted">Filter live records</span></div>'+
+      '<div class="toolbar"><div class="toolbar-left"><label>From <input type="date" id="reportFrom"></label><label>To <input type="date" id="reportTo"></label><label>Course <select id="reportCourse"><option value="">All courses</option>'+courseOptions+'</select></label></div>'+
+      '<div class="toolbar-right"><label>Dataset <select id="reportSource">'+sourceOptions.map(([value,label])=>'<option value="'+value+'">'+label+'</option>').join("")+'</select></label><button type="button" class="secondary-btn" id="resetReportFilters">Reset</button><button type="button" class="primary-btn" id="exportReportCsv">Export CSV</button></div></div>'+
+      '<p class="muted" id="reportEmptyHint"></p></section>'+
+      '<section class="card"><div class="card-head"><h3 id="reportTableTitle">Payments</h3><span class="muted">Filtered records</span></div><div class="table-wrap"><table class="data-table"><thead id="reportTableHead"></thead><tbody id="reportTableBody"></tbody></table></div></section>';
+    $("#reportFrom").onchange=e=>{state.from=e.target.value;render();};
+    $("#reportTo").onchange=e=>{state.to=e.target.value;render();};
+    $("#reportCourse").onchange=e=>{state.course=e.target.value;render();};
+    $("#reportSource").onchange=e=>{state.source=e.target.value;render();};
+    $("#resetReportFilters").onclick=()=>{
+      state.from="";state.to="";state.course="";state.source="payments";
+      $("#reportFrom").value="";$("#reportTo").value="";$("#reportCourse").value="";$("#reportSource").value="payments";render();
+    };
+    $("#exportReportCsv").onclick=()=>{
+      const defs=columns(),rows=tableRows();
+      const quote=value=>'"'+String(value??"").replace(/"/g,'""')+'"';
+      const csv=[defs.map(([label])=>quote(label)).join(","),...rows.map(row=>defs.map(([,getter])=>quote(getter(row))).join(","))].join("\r\n");
+      const blob=new Blob(["\uFEFF"+csv],{type:"text/csv;charset=utf-8;"});
+      const url=URL.createObjectURL(blob),link=document.createElement("a");
+      link.href=url;link.download="ethan-learn-"+state.source+"-report-"+new Date().toISOString().slice(0,10)+".csv";
+      document.body.appendChild(link);link.click();link.remove();URL.revokeObjectURL(url);
+    };
+    render();
+  }catch(error){
+    console.error("Reports could not be generated",error);
+    $("#content").innerHTML=pageHead("Reports & Analytics","Academy performance and operational reporting.")+
+      emptyState("Reports could not be loaded",error?.message||"Refresh the page and try again.");
+  }
 }
 
 function renderSettings(){
