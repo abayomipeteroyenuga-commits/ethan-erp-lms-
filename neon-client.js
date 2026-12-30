@@ -336,6 +336,20 @@
         },{onConflict:"student_id,lesson_id"}).select().single();
         if(error)throw error;return data;
       },
+      async listTimetableEvents(){
+        const {data,error}=await client.from("timetable_events")
+          .select("*, course:courses(id,code,title), instructor:profiles!timetable_events_instructor_id_fkey(id,first_name,last_name)")
+          .order("starts_at",{ascending:true});
+        if(error)throw error;return data||[];
+      },
+      async createTimetableEvent(payload){
+        const {data,error}=await client.from("timetable_events").insert(payload).select("*, course:courses(id,code,title), instructor:profiles!timetable_events_instructor_id_fkey(id,first_name,last_name)").single();
+        if(error)throw error;return data;
+      },
+      async updateTimetableEvent(eventId,payload){
+        const {data,error}=await client.from("timetable_events").update({...payload,updated_at:new Date().toISOString()}).eq("id",eventId).select("*, course:courses(id,code,title), instructor:profiles!timetable_events_instructor_id_fkey(id,first_name,last_name)").single();
+        if(error)throw error;return data;
+      },
       async listAssignments(){
         const {data,error}=await client.from("assignments").select("*, course:courses(id,code,title)").order("created_at",{ascending:false});
         if(error)throw error;return data||[];
