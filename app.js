@@ -210,6 +210,7 @@ const adminNav = [
   ["results","📊","Results"],
   ["certificates","🎓","Certificates"],
   ["reports","📑","Reports"],
+  ["timetable","🗓","Timetable"],
   ["announcements","📣","Announcements"],
   ["settings","⚙","Settings"]
 ];
@@ -218,7 +219,7 @@ const navByRole = {
   admin: adminNav,
   student:[
     ["dashboard","▦","Dashboard"],["catalogue","🛍","Course Catalogue"],["courses","📚","My Courses"],["lms","▶","Continue Learning"],["assignments","📝","Assignments"],
-    ["quizzes","✅","Quizzes & Exams"],["attendance","📅","Attendance"],["results","📊","Results"],["certificates","🎓","Certificates"],["announcements","📣","Announcements"],["profile","👤","Profile"]
+    ["quizzes","✅","Quizzes & Exams"],["attendance","📅","Attendance"],["timetable","🗓","Timetable"],["results","📊","Results"],["certificates","🎓","Certificates"],["announcements","📣","Announcements"],["profile","👤","Profile"]
   ],
   parent:[
     ["dashboard","▦","Dashboard"],["students","👥","My Children"],["attendance","📅","Attendance"],["payments","💳","Course Payments"],
@@ -226,7 +227,7 @@ const navByRole = {
   ],
   instructor:[
     ["dashboard","▦","Dashboard"],["courses","📚","My Courses"],["lms","▶","Course Builder"],["students","👥","My Students"],
-    ["assignments","📝","Assignments"],["quizzes","✅","Quizzes"],["attendance","📅","Attendance"],["results","📊","Results"],["announcements","📣","Announcements"],["profile","👤","Profile"]
+    ["assignments","📝","Assignments"],["quizzes","✅","Quizzes"],["attendance","📅","Attendance"],["timetable","🗓","Timetable"],["results","📊","Results"],["announcements","📣","Announcements"],["profile","👤","Profile"]
   ]
 };
 
@@ -1293,10 +1294,129 @@ function renderParents(){
 }
 
 /* v8.5 production audit overrides */
-function renderTimetable(){
-  $("#content").innerHTML=pageHead("Timetable","Classes and schedules appear here when they are published.")+
-    emptyState("No timetable published yet","There are no scheduled classes to display at the moment.");
+async function renderTimetable(){
+  const role=currentUser?.role||"student";
+  const canManage=["admin","super_admin","instructor"].includes(role);
+  const isAdmin=["admin","super_admin"].includes(role);
+  const backend=window.ETHAN_BACKEND;
+  $("#content").innerHTML=pageHead("Timetable & Class Scheduling","Published class sessions, instructor assignments and learning schedules.")+
+    '<div class="card"><p class="muted">Loading your timetable…</p></div>';
+  if(!backend?.ready){
+    $("#content").innerHTML=pageHead("Timetable & Class Scheduling","Your scheduled learning sessions.")+
+      emptyState("Scheduling service unavailable",backend?.error||"Reconnect to the Academy database and try again.");
+    return;
+  }
+  let events=[],courses=[],staff=[];
+  try{
+    const tasks=[backend.listTimetableEvents(),backend.listCourses()];
+    if(isAdmin)tasks.push(backend.listStaff());
+    const loaded=await Promise.all(tasks);
+    events=loaded[0]||[];courses=loaded[1]||[];staff=isAdmin?(loaded[2]||[]).filter(x=>x.role==="instructor"):[];
+  }catch(error){
+    $("#content").innerHTML=pageHead("Timetable & Class Scheduling","Your scheduled learning sessions.")+
+      emptyState("Timetable could not load",error?.message||"Please refresh and try again.");
+    return;
+  }
+  if(role==="instructor")events=events.filter(e=>String(e.instructor_id||"")===String(currentUser.id));
+  let activeFilter="upcoming",editingId=null;
+  const localValue=value=>{
+    const d=value?new Date(value):new Date();
+    return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,16);
+  };
+  const safeDate=value=>value?new Date(value).toLocaleString([],{dateStyle:"medium",timeStyle:"short"}):"—";
+  const courseOptions=courses.map(c=>'<option value="'+escHtml(c.id)+'">'+escHtml((c.code?c.code+" — ":"")+c.title)+'</option>').join("");
+  const instructorOptions=staff.map(x=>'<option value="'+escHtml(x.id)+'">'+escHtml([x.first_name,x.last_name].filter(Boolean).join(" ")||x.email||"Instructor")+'</option>').join("");
+  const render=()=>{
+    const now=Date.now();
+    const visible=events.filter(e=>activeFilter==="all"|| (activeFilter==="upcoming"?new Date(e.ends_at).getTime()>=now:new Date(e.ends_at).getTime()<now));
+    const cards=visible.length?visible.map(e=>{
+      const status=String(e.status||"scheduled");
+      const course=e.course?.title||courses.find(c=>String(c.id)===String(e.course_id))?.title||"Course";
+      const instructor=[e.instructor?.first_name,e.instructor?.last_name].filter(Boolean).join(" ")||"Instructor to be assigned";
+      return '<article class="card timetable-event">'+
+        '<div class="timetable-event-top"><div><span class="badge '+(status==="scheduled"?"green":status==="completed"?"blue":"gold")+'">'+escHtml(status)+'</span><h3>'+escHtml(e.title)+'</h3><p class="muted">'+escHtml(course)+'</p></div>'+
+        (canManage?'<div class="timetable-actions"><button class="secondary-btn" type="button" data-edit-event="'+escHtml(e.id)+'">Edit</button>'+(status==="scheduled"?'<button class="danger-btn" type="button" data-cancel-event="'+escHtml(e.id)+'">Cancel</button>':"")+'</div>':"")+'</div>'+
+        '<div class="timetable-meta"><span>◷ '+escHtml(safeDate(e.starts_at))+' – '+escHtml(new Date(e.ends_at).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"}))+'</span><span>Instructor: '+escHtml(instructor)+'</span><span>Location: '+escHtml(e.location||"Online / To be confirmed")+'</span></div>'+
+        (e.description?'<p class="timetable-description">'+escHtml(e.description)+'</p>':"")+
+        (e.meeting_url&&status==="scheduled"?'<a class="timetable-meeting-link" href="'+escHtml(e.meeting_url)+'" target="_blank" rel="noopener noreferrer">Join online session ↗</a>':"")+
+      '</article>';
+    }).join(""):emptyState(activeFilter==="past"?"No past sessions":"No scheduled sessions",activeFilter==="upcoming"?"Your upcoming classes will appear here once the Academy publishes a timetable.":"There are no sessions in this view.");
+    $("#timetableList").innerHTML=cards;
+    $("#timetableList [data-edit-event]").forEach(btn=>btn.onclick=()=>openEditor(events.find(e=>String(e.id)===btn.dataset.editEvent)));
+    $("#timetableList [data-cancel-event]").forEach(btn=>btn.onclick=async()=>{
+      const event=events.find(e=>String(e.id)===btn.dataset.cancelEvent);
+      if(!event||!confirm("Cancel this scheduled class?"))return;
+      btn.disabled=true;
+      try{const updated=await backend.updateTimetableEvent(event.id,{status:"cancelled"});events=events.map(x=>x.id===event.id?updated:x);render();}
+      catch(error){alert(error.message||"The class could not be cancelled.");btn.disabled=false;}
+    });
+  };
+  const openEditor=event=>{
+    editingId=event?.id||null;
+    $("#timetableFormTitle").textContent=event?"Edit class session":"Schedule a class";
+    $("#eventTitle").value=event?.title||"";
+    $("#eventDescription").value=event?.description||"";
+    $("#eventCourse").value=event?.course_id||"";
+    $("#eventInstructor").value=event?.instructor_id|| (role==="instructor"?currentUser.id:"");
+    $("#eventStart").value=localValue(event?.starts_at||new Date(Date.now()+3600000));
+    $("#eventEnd").value=localValue(event?.ends_at||new Date(Date.now()+7200000));
+    $("#eventLocation").value=event?.location||"";
+    $("#eventMeetingUrl").value=event?.meeting_url||"";
+    $("#eventStatus").value=event?.status||"scheduled";
+    $("#eventStatusField").classList.toggle("hidden",!event);
+    $("#timetableEditor").classList.remove("hidden");
+    $("#eventTitle").focus();
+  };
+  const formHtml='<section id="timetableEditor" class="card timetable-editor hidden">'+
+    '<div class="card-head"><div><h3 id="timetableFormTitle">Schedule a class</h3><p class="muted">Set the course, instructor and session details.</p></div><button type="button" class="secondary-btn" id="closeTimetableEditor">Close</button></div>'+
+    '<form id="timetableForm"><div class="timetable-form-grid">'+
+    '<label>Session title<input id="eventTitle" required maxlength="160" placeholder="e.g. Excel practical class"></label>'+
+    '<label>Course<select id="eventCourse" required><option value="">Select course</option>'+courseOptions+'</select></label>'+
+    '<label>Instructor<select id="eventInstructor" '+(isAdmin?"required":"disabled")+'><option value="">'+(isAdmin?"Select instructor":"You will be assigned as instructor")+'</option>'+(isAdmin?instructorOptions:"")+'</select></label>'+
+    '<label>Start date and time<input id="eventStart" type="datetime-local" required></label>'+
+    '<label>End date and time<input id="eventEnd" type="datetime-local" required></label>'+
+    '<label>Location / venue<input id="eventLocation" maxlength="180" placeholder="Classroom or online"></label>'+
+    '<label class="timetable-wide">Online meeting link<input id="eventMeetingUrl" type="url" placeholder="https://..."></label>'+
+    '<label class="timetable-wide">Session description<textarea id="eventDescription" rows="3" placeholder="What learners should prepare or expect"></textarea></label>'+
+    '<label id="eventStatusField" class="hidden">Session status<select id="eventStatus"><option value="scheduled">Scheduled</option><option value="completed">Completed</option><option value="cancelled">Cancelled</option></select></label>'+
+    '</div><div class="timetable-form-footer"><p id="timetableFormMessage" class="form-message" role="status" aria-live="polite"></p><button type="submit" class="primary-btn" id="saveTimetableEvent">Save session</button></div></form></section>';
+  const filters='<div class="toolbar timetable-toolbar"><div class="toolbar-left"><button class="secondary-btn timetable-filter active" data-filter="upcoming" type="button">Upcoming</button><button class="secondary-btn timetable-filter" data-filter="all" type="button">All sessions</button><button class="secondary-btn timetable-filter" data-filter="past" type="button">Past</button></div></div>';
+  $("#content").innerHTML=pageHead("Timetable & Class Scheduling","Plan classes, coordinate instructors and keep learners informed.",canManage?'<button class="primary-btn" id="addTimetableEvent">+ Schedule Class</button>':"")+
+    (canManage?formHtml:"")+filters+'<div id="timetableList" class="timetable-list"></div>';
+  if(canManage){
+    $("#addTimetableEvent").onclick=()=>openEditor(null);
+    $("#closeTimetableEditor").onclick=()=>$("#timetableEditor").classList.add("hidden");
+    $("#timetableForm").onsubmit=async ev=>{
+      ev.preventDefault();
+      const message=$("#timetableFormMessage"),save=$("#saveTimetableEvent");
+      const start=new Date($("#eventStart").value),end=new Date($("#eventEnd").value);
+      const courseId=$("#eventCourse").value;
+      const instructorId=isAdmin?$("#eventInstructor").value:currentUser.id;
+      if(!courseId||!instructorId||Number.isNaN(start.getTime())||Number.isNaN(end.getTime())||end<=start){
+        message.textContent="Choose a course and instructor, and make sure the end time is after the start time.";
+        message.className="form-message error";return;
+      }
+      const payload={title:$("#eventTitle").value.trim(),description:$("#eventDescription").value.trim()||null,course_id:courseId,instructor_id:instructorId,starts_at:start.toISOString(),ends_at:end.toISOString(),location:$("#eventLocation").value.trim()||null,meeting_url:$("#eventMeetingUrl").value.trim()||null,status:editingId?$("#eventStatus").value:"scheduled"};
+      const overlap=events.find(e=>e.id!==editingId&&e.status==="scheduled"&&new Date(payload.starts_at)<new Date(e.ends_at)&&new Date(payload.ends_at)>new Date(e.starts_at)&&(String(e.instructor_id||"")===String(instructorId)||(payload.location&&String(e.location||"").trim().toLowerCase()===payload.location.toLowerCase())));
+      if(overlap){message.textContent="Scheduling conflict: this instructor or venue already has a class during that period.";message.className="form-message error";return;}
+      if(!payload.title){message.textContent="Enter a session title.";message.className="form-message error";return;}
+      save.disabled=true;save.textContent="Saving…";message.textContent="";
+      try{
+        const saved=editingId?await backend.updateTimetableEvent(editingId,payload):await backend.createTimetableEvent({...payload,created_by:currentUser.id});
+        events=editingId?events.map(e=>e.id===editingId?saved:e):[...events,saved];
+        $("#timetableEditor").classList.add("hidden");render();
+      }catch(error){message.textContent=error.message||"The session could not be saved.";message.className="form-message error";}
+      finally{save.disabled=false;save.textContent="Save session";}
+    };
+  }
+  $(".timetable-filter").forEach(btn=>btn.onclick=()=>{
+    activeFilter=btn.dataset.filter;
+    $(".timetable-filter").forEach(x=>x.classList.toggle("active",x===btn));
+    render();
+  });
+  render();
 }
+
 
 function renderAnnouncements(){
   const items=Array.isArray(data.announcements)?data.announcements:[];
