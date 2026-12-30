@@ -1,6 +1,6 @@
-const CACHE = "ethan-learn-neon-v29";
+const CACHE = "ethan-learn-neon-v30";
 const ASSETS = [
-  "./","./index.html","./styles.css?v=20261230-ethan-alignment-v6","./app.js","./config.js",
+  "./","./index.html","./styles.css?v=20261230-ethan-alignment-v6","./app.js?v=20261230-dashboard-v1","./config.js",
   "./neon-client.js","./neon-sdk.bundle.js","./course-narration-data.js","./digital-learning.js","./assets/ethan-logo.jpeg"
 ];
 self.addEventListener("install", event => {
