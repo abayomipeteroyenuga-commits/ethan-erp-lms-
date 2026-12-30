@@ -3418,3 +3418,32 @@ body:has(.modern-auth){background:#fff!important}
  .auth-redesign .grid-2{gap:8px}
  .auth-redesign .auth-form label{font-size:12px}
 }
+
+
+/* Keep Sign In and Create Account in one consistent, equal-sized panel */
+.auth-redesign .compact-auth-card{
+  width:min(480px,100%);
+  min-height:650px;
+  display:flex;
+  flex-direction:column;
+  justify-content:flex-start;
+}
+.auth-redesign .compact-auth-card .auth-tabs{flex:0 0 auto;margin-bottom:22px}
+.auth-redesign .compact-auth-card .auth-form{width:100%;flex:1 0 auto}
+.auth-redesign .compact-auth-card .auth-form.hidden{display:none!important}
+.auth-redesign .compact-auth-card .auth-footer-line{margin-top:auto;padding-top:18px}
+.auth-redesign .compact-auth-card .auth-form .auth-heading{min-height:55px}
+.auth-redesign .compact-auth-card .auth-form .auth-heading h2{margin:0 0 6px}
+.auth-redesign .compact-auth-card .auth-form .auth-heading p{min-height:19px}
+.auth-redesign .compact-auth-card .auth-form .grid-2{grid-template-columns:1fr 1fr;gap:10px}
+.auth-redesign .compact-auth-card .auth-form label{min-width:0}
+.auth-redesign .compact-auth-card .auth-form input,
+.auth-redesign .compact-auth-card .auth-form select{min-width:0}
+@media(max-width:900px){
+ .auth-redesign .compact-auth-card{min-height:650px}
+}
+@media(max-width:520px){
+ .auth-redesign .compact-auth-card{min-height:0}
+ .auth-redesign .compact-auth-card .auth-form .auth-heading{min-height:0}
+ .auth-redesign .compact-auth-card .auth-form .grid-2{grid-template-columns:1fr 1fr}
+}
