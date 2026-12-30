@@ -1359,7 +1359,7 @@ async function renderReports(){
       const p=row?.student?.profiles||row?.students?.profiles||row?.profiles||{};
       return [p.first_name,p.last_name].filter(Boolean).join(" ")||row?.student?.student_no||row?.students?.student_no||row?.student_name||"Learner";
     };
-    const courseId=row=>String(row?.course_id||row?.course?.id||row?.quiz?.course_id||"");
+    const courseId=row=>String(row?.course_id||row?.course?.id||row?.quiz?.course_id||row?.assignment?.course_id||"");
     const courseName=row=>row?.course?.title||row?.quiz?.course?.title||courses.find(c=>String(c.id)===courseId(row))?.title||"General";
     const amountOf=p=>Number(p?.amount||0);
     const isVerified=p=>p?.verified===true||["verified","confirmed","paid"].includes(String(p?.status||"").toLowerCase());
